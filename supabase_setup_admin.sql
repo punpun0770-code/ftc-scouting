@@ -1,4 +1,4 @@
--- FTC SCOUTING HUB: AUTH + ADMIN SECURITY MIGRATION
+-- FTC SCOUTING HUB: PUBLIC GUEST + GOOGLE AUTH + ADMIN SECURITY MIGRATION
 -- Run this in Supabase SQL Editor AFTER backing up important data.
 -- Existing app_state / scouting_reports / team_comments rows are preserved.
 -- IMPORTANT: After running, add your Google account email as an admin (instructions in README).
@@ -80,38 +80,44 @@ alter table public.scouting_reports enable row level security;
 alter table public.team_comments enable row level security;
 
 revoke all on public.app_state, public.scouting_reports, public.team_comments from anon, public;
-grant usage on schema public to authenticated;
+grant usage on schema public to anon, authenticated;
+-- Public visitors can read shared directory, scouting reports and comments.
+grant select on public.app_state, public.scouting_reports, public.team_comments to anon;
+-- Guest can submit a NEW report only. No update/delete permission for anon.
+grant insert on public.scouting_reports to anon;
 grant select, insert, update, delete on public.app_state to authenticated;
 grant select, insert, update, delete on public.scouting_reports to authenticated;
 grant select, insert, update, delete on public.team_comments to authenticated;
 
--- All signed-in scouts can read shared data. Only admins can change shared settings/team list.
-create policy "signed_in_read_app_state" on public.app_state
-for select to authenticated using (true);
+-- Everyone (including Guest) can read the shared team directory and reports.
+create policy "public_read_app_state" on public.app_state
+for select to anon, authenticated using (true);
 create policy "admins_manage_app_state" on public.app_state
 for all to authenticated using (public.is_ftc_admin()) with check (public.is_ftc_admin());
 
--- Signed-in scouts can compare all reports, but edit only their own report. Admins can edit/delete any.
-create policy "signed_in_read_reports" on public.scouting_reports
-for select to authenticated using (true);
+create policy "public_read_reports" on public.scouting_reports
+for select to anon, authenticated using (true);
+-- Guest submissions must have NULL owner_id. Guests receive INSERT only.
+create policy "guest_insert_reports" on public.scouting_reports
+for insert to anon with check (owner_id is null);
 create policy "scouts_insert_own_reports" on public.scouting_reports
 for insert to authenticated with check (owner_id = auth.uid() or public.is_ftc_admin());
 create policy "scouts_update_own_reports" on public.scouting_reports
 for update to authenticated using (owner_id = auth.uid() or public.is_ftc_admin())
 with check (owner_id = auth.uid() or public.is_ftc_admin());
-create policy "scouts_delete_own_reports" on public.scouting_reports
-for delete to authenticated using (owner_id = auth.uid() or public.is_ftc_admin());
+create policy "admins_delete_reports" on public.scouting_reports
+for delete to authenticated using (public.is_ftc_admin());
 
--- All signed-in scouts can read comments; authors or admins can edit/delete.
-create policy "signed_in_read_comments" on public.team_comments
-for select to authenticated using (true);
+-- Comments are public to read; posting/editing requires Google Login.
+create policy "public_read_comments" on public.team_comments
+for select to anon, authenticated using (true);
 create policy "scouts_insert_own_comments" on public.team_comments
 for insert to authenticated with check (owner_id = auth.uid() or public.is_ftc_admin());
 create policy "scouts_update_own_comments" on public.team_comments
 for update to authenticated using (owner_id = auth.uid() or public.is_ftc_admin())
 with check (owner_id = auth.uid() or public.is_ftc_admin());
-create policy "scouts_delete_own_comments" on public.team_comments
-for delete to authenticated using (owner_id = auth.uid() or public.is_ftc_admin());
+create policy "admins_delete_comments" on public.team_comments
+for delete to authenticated using (public.is_ftc_admin());
 
 -- Atomic team deletion: report/comment rows and team directory entry are removed together.
 create or replace function public.admin_delete_team(p_team_number text)
@@ -168,6 +174,5 @@ end $$;
 commit;
 
 -- AFTER adding your Google email, run this separately (replace the example email):
-insert into public.ftc_admins(email)
-values (lower('29844@tpn.ac.th'))
-on conflict (email) do nothing;
+-- insert into public.ftc_admins(email) values (lower('YOUR_GOOGLE_EMAIL@gmail.com'))
+-- on conflict (email) do nothing;

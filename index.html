@@ -72,7 +72,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div id="accountLabel" class="account-label">Not signed in</div>
   <button id="overviewBtn">▦ Overview</button>
   <button id="settingsBtn">⚙ Admin Settings</button>
-  <button id="setupBtn">☁ Setup</button>
+  
   <button id="googleLoginBtn" class="primary">↗ Sign in with Google</button>
   <button id="logoutBtn" class="hidden">Sign out</button>
  </div>
@@ -117,10 +117,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="modal" id="fieldModal"><div class="dialog"><h2 id="fieldModalTitle">Add scouting field</h2><div class="field"><label>Field label</label><input id="fieldLabel" placeholder="เช่น Auto performance"></div><div class="field"><label>Input type</label><select id="fieldType"><option value="text">Short text</option><option value="textarea">Long text</option><option value="select">Dropdown</option><option value="checkbox">Checkbox (Yes / No)</option><option value="number">Number</option></select></div><div class="field" id="optionsWrap"><label>Dropdown options (คั่นด้วย comma)</label><input id="fieldOptions" placeholder="Strong, OK, Weak"></div><div class="row" style="justify-content:flex-end"><button data-close="fieldModal">Cancel</button><button id="saveField" class="primary">Save field</button></div></div></div>
 <div class="modal" id="loginModal"><div class="dialog login-dialog">
   <div class="mark login-mark">FTC</div><h2>Sign in to Scouting Hub</h2>
-  <p class="muted">เข้าสู่ระบบด้วย Google เพื่อดูและบันทึกข้อมูลทีมแบบเรียลไทม์</p>
+  <p class="muted">เลือกเข้าสู่ระบบด้วย Google หรือใช้งานแบบ Guest โดยไม่ต้องสมัครสมาชิก</p>
   <button id="loginGateBtn" class="primary google-wide">↗ Continue with Google</button>
   <p id="loginStatus" class="notice">กรุณาตั้งค่า Supabase และเปิด Google Provider ก่อนเข้าสู่ระบบ</p>
-  <button id="loginSetupBtn" class="ghost">Open cloud setup</button>
+  <button id="continueGuestBtn" class="ghost">Continue as Guest</button>
  </div></div>
 <div class="modal" id="confirmModal"><div class="dialog confirm-dialog">
   <div class="confirm-symbol" id="confirmSymbol">!</div><h2 id="confirmTitle">Confirm action</h2>
@@ -133,6 +133,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
  </div></div>
 <script>
 const DEFAULT_SUPABASE_URL = "https://hmvxrinyzxuxmczookrx.supabase.co";
+// ใส่ Supabase Publishable Key (sb_publishable_...) ตรงนี้ก่อนอัปโหลด GitHub
+const DEFAULT_SUPABASE_KEY = "sb_publishable_42ptCzqMKgX84Rn4xZ98TA_zJ1ktzNZ";
 const CLOUD_CONFIG_KEY = "ftc_scouting_cloud_config";
 const LOCAL_KEY = "ftc-scouting-hub-v1";
 const THEME_KEY = "ftc_scout_theme";
@@ -151,9 +153,11 @@ const DEFAULT_FIELDS = [
  {id:"capacity",label:"Capacity / Game pieces",type:"textarea"}
 ];
 const SEED_TEAMS = [{"team_number":"22641","team_name":"NEXER"},{"team_number":"22999","team_name":"KMUTNB Gears"},{"team_number":"24070","team_name":"TERBO FORGE"},{"team_number":"24324","team_name":"STRIVE"},{"team_number":"24808","team_name":"ABSOLUTES"},{"team_number":"24809","team_name":"MINERVA"},{"team_number":"28188","team_name":"ALPHACOSMOS"},{"team_number":"28189","team_name":"MEP-BETA"},{"team_number":"28191","team_name":"Gamma"},{"team_number":"32135","team_name":"ASBGV Robotics Team"},{"team_number":"32504","team_name":"Shift High"},{"team_number":"32606","team_name":"Retroxi"},{"team_number":"32713","team_name":"Khonfuzion"},{"team_number":"33158","team_name":"LSP Robotics"},{"team_number":"33165","team_name":"LSP Monkey Mouse"},{"team_number":"33634","team_name":"Zenith X"},{"team_number":"34243","team_name":"Factor X"},{"team_number":"36038","team_name":"DigDugDuck"},{"team_number":"36399","team_name":"Night Fury"},{"team_number":"37780","team_name":"LUMINEX GEN II"},{"team_number":"38655","team_name":"ZENITH-Y"},{"team_number":"38804","team_name":"Jimmy2077"},{"team_number":"39362","team_name":"DreamTeam"},{"team_number":"39385","team_name":"KKW-ROBOT TEAM"},{"team_number":"39394","team_name":"Exploding buffalo"}];
-function getCloudConfig(){try{return JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY))||{url:DEFAULT_SUPABASE_URL,key:""}}catch{return {url:DEFAULT_SUPABASE_URL,key:""}}}
+function getCloudConfig(){return {url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}}
 function loadState(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY))||{teams:SEED_TEAMS,fields:DEFAULT_FIELDS,reports:[],comments:[],season:"FTC Season 2026–2027"}}catch{return {teams:SEED_TEAMS,fields:DEFAULT_FIELDS,reports:[],comments:[],season:"FTC Season 2026–2027"}}}
-let db=null, state=loadState(), user="", authUser=null, isAdmin=false, selected=null, tab="scout", editingField=null, authSubscription=null, realtimeChannel=null, confirmResolve=null, authTask=Promise.resolve();
+let db=null, state=loadState(), user="Guest", authUser=null, isAdmin=false, selected=null, tab="scout", editingField=null, authSubscription=null, realtimeChannel=null, confirmResolve=null, authTask=Promise.resolve();
+const GUEST_ID_KEY="ftc_guest_id";
+let guestId=localStorage.getItem(GUEST_ID_KEY);if(!guestId){guestId=makeId();localStorage.setItem(GUEST_ID_KEY,guestId)}
 function modal(id,on=true){const el=$("#"+id);if(el)el.classList.toggle("show",on)}
 function applyTheme(color){document.documentElement.style.setProperty("--accent",color);localStorage.setItem(THEME_KEY,color);$$(".theme-choice").forEach(b=>{b.style.borderColor=b.dataset.color===color?color:"var(--line)";b.style.boxShadow=b.dataset.color===color?"0 0 0 2px "+color+"44":"none"})}
 function showMessage(title,message,kind="info"){ $("#messageTitle").textContent=title;$("#messageText").textContent=message;$("#messageSymbol").textContent=kind==="error"?"!":"i";modal("messageModal",true); }
@@ -166,7 +170,7 @@ function requireAdmin(){if(!authUser){modal("loginModal",true);return false}if(!
 function refreshAuthUI(){
  const signed=!!authUser;$("#googleLoginBtn").classList.toggle("hidden",signed);$("#logoutBtn").classList.toggle("hidden",!signed);
  $("#settingsBtn").classList.toggle("hidden",!isAdmin);$("#addTeamBtn").classList.toggle("hidden",!isAdmin);
- $("#accountLabel").innerHTML=signed?`${esc(user)} · <span class="auth-role">${isAdmin?"ADMIN":"SCOUT"}</span>`:"Not signed in";
+ $("#accountLabel").innerHTML=signed?`${esc(user)} · <span class="auth-role">${isAdmin?"ADMIN":"SCOUT"}</span>`:`Guest · <span class="auth-role">VIEW / SUBMIT</span>`;
 }
 function render(){renderTeams();$("#teamCount").textContent=state.teams.length;$("#reportCount").textContent=state.reports.length;$("#commentCount").textContent=state.comments.length;$("#seasonName").value=state.season||"";renderOverview();if(selected)renderTeam();if(!$("#settingsView").classList.contains("hidden"))renderSettings();refreshAuthUI()}
 function persist(){localStorage.setItem(LOCAL_KEY,JSON.stringify(state));render()}
@@ -183,10 +187,10 @@ function myReport(){return state.reports.find(r=>r.team_number===selected&&authU
 function fieldInput(f,v){if(f.type==="textarea")return `<textarea data-field="${esc(f.id)}">${esc(v)}</textarea>`;if(f.type==="select")return `<select data-field="${esc(f.id)}"><option value="">Select…</option>${(f.options||[]).map(o=>`<option value="${esc(o)}" ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;if(f.type==="checkbox")return `<div class="choice"><label><input data-field="${esc(f.id)}" type="checkbox" ${v===true?"checked":""}> Yes</label></div>`;return `<input data-field="${esc(f.id)}" type="${f.type==="number"?"number":"text"}" value="${esc(v)}">`}
 function renderTeam(){
  const t=state.teams.find(t=>t.team_number===selected);if(!t)return;
- $("#pageTitle").textContent=t.team_name;$("#teamNumber").textContent="#"+t.team_number;$("#scoutAuthor").textContent=user||"Not signed in";
+ $("#pageTitle").textContent=t.team_name;$("#teamNumber").textContent="#"+t.team_number;$("#scoutAuthor").textContent=user+(authUser?" · Google":" · Guest");
  const reports=state.reports.filter(r=>r.team_number===selected);$("#teamReports").textContent=reports.length;$("#teamContributors").textContent=new Set(reports.map(r=>r.author)).size;
  const mine=myReport();$("#scoutFields").innerHTML=state.fields.map(f=>{const v=(mine?.values||{})[f.id]??"";return `<div class="field ${f.type==="textarea"?"full":""}"><label>${esc(f.label)}</label>${fieldInput(f,v)}</div>`}).join("");
- $("#otherReports").innerHTML=reports.filter(r=>r.owner_id!==authUser?.id).map(r=>`<div class="entry"><div class="entry-head"><b>${esc(r.author)}</b><span class="pill">${r.updated_at?new Date(r.updated_at).toLocaleString():""}</span></div>${state.fields.map(f=>r.values?.[f.id]!==undefined&&r.values[f.id]!==""?`<p><b>${esc(f.label)}:</b> ${esc(Array.isArray(r.values[f.id])?r.values[f.id].join(", "):r.values[f.id])}</p>`:"").join("")}</div>`).join("")||'<div class="empty">ยังไม่มีรายงานจากคนอื่น</div>';
+ $("#otherReports").innerHTML=reports.filter(r=>!authUser || r.owner_id!==authUser.id).map(r=>`<div class="entry"><div class="entry-head"><b>${esc(r.author)}</b><span class="pill">${r.updated_at?new Date(r.updated_at).toLocaleString():""}</span></div>${state.fields.map(f=>r.values?.[f.id]!==undefined&&r.values[f.id]!==""?`<p><b>${esc(f.label)}:</b> ${esc(Array.isArray(r.values[f.id])?r.values[f.id].join(", "):r.values[f.id])}</p>`:"").join("")}</div>`).join("")||'<div class="empty">ยังไม่มีรายงานจากคนอื่น</div>';
  renderCompare();renderComments();$("#scoutPane").classList.toggle("hidden",tab!=="scout");$("#comparePane").classList.toggle("hidden",tab!=="compare");$("#commentsPane").classList.toggle("hidden",tab!=="comments");
 }
 function readValues(){const values={};$$('[data-field]').forEach(el=>values[el.dataset.field]=el.type==="checkbox"?el.checked:el.value);return values}
@@ -208,7 +212,7 @@ async function deleteTeam(teamNumber){
  state={...state,teams:state.teams.filter(t=>t.team_number!==teamNumber),reports:state.reports.filter(r=>r.team_number!==teamNumber),comments:state.comments.filter(c=>c.team_number!==teamNumber)};
  if(selected===teamNumber){selected=null;showPage("overview")}persist();showMessage("Team deleted",`${team.team_name} และข้อมูลของทีมถูกลบแล้ว`);
 }
-async function loadSignedInData(){
+async function loadSharedData(){
  const stateResult=await db.from("app_state").select("id,payload").eq("id","main").maybeSingle();
  if(stateResult.error)throw new Error("app_state: "+stateResult.error.message);
  if(stateResult.data?.payload){const cloud=stateResult.data.payload;state={...state,teams:Array.isArray(cloud.teams)?cloud.teams:state.teams,fields:Array.isArray(cloud.fields)?cloud.fields:state.fields,season:cloud.season||state.season}}
@@ -225,12 +229,12 @@ async function loadSignedInData(){
 }
 async function handleAuthSession(session){
  authUser=session?.user||null;isAdmin=false;
- if(!authUser){if(realtimeChannel&&db){await db.removeChannel(realtimeChannel);realtimeChannel=null;}user="";isAdmin=false;refreshAuthUI();$("#liveLabel").textContent="LOGIN";$("#connectionLabel").textContent="Sign in required";modal("loginModal",true);return}
+ if(!authUser){user="Guest";isAdmin=false;refreshAuthUI();modal("loginModal",false);if(db){try{await loadSharedData()}catch(e){console.error(e);$("#connectionLabel").textContent="Guest data load failed: "+e.message}}return}
  const meta=authUser.user_metadata||{};user=meta.full_name||meta.name||authUser.email||"Scout";
  const adminResult=await db.rpc("is_ftc_admin");
  if(adminResult.error){isAdmin=false;console.warn("Admin role lookup failed",adminResult.error)}else isAdmin=adminResult.data===true;
  refreshAuthUI();modal("loginModal",false);$("#liveLabel").textContent="SYNC";$("#connectionLabel").textContent=isAdmin?"Signed in · Admin":"Signed in · Scout";
- try{await loadSignedInData()}catch(e){$("#liveLabel").textContent="ERROR";$("#connectionLabel").textContent="Data load failed";showMessage("Could not load shared data",e.message+" · ตรวจว่าได้รัน supabase_setup_admin.sql แล้ว","error")}
+ try{await loadSharedData()}catch(e){$("#liveLabel").textContent="ERROR";$("#connectionLabel").textContent="Data load failed";showMessage("Could not load shared data",e.message+" · ตรวจว่าได้รัน supabase_setup_admin.sql แล้ว","error")}
  render();
 }
 async function connect(){
@@ -243,39 +247,54 @@ async function connect(){
   const {data:{subscription}}=db.auth.onAuthStateChange((event,session)=>{if(event!=="INITIAL_SESSION"){authTask=authTask.then(()=>handleAuthSession(session)).catch(e=>console.error(e))}});
   authSubscription=subscription;
   const {data:{session},error}=await db.auth.getSession();if(error)throw error;
-  if(session)await handleAuthSession(session);else{authUser=null;isAdmin=false;refreshAuthUI();$("#liveLabel").textContent="LOGIN";$("#connectionLabel").textContent="Sign in required";$("#loginStatus").textContent="เชื่อมต่อ Supabase แล้ว กรุณาเข้าสู่ระบบด้วย Google";modal("loginModal",true)}
+  if(session)await handleAuthSession(session);else{authUser=null;isAdmin=false;user="Guest";refreshAuthUI();await loadSharedData();}
   return true;
  }catch(e){db=null;$("#liveLabel").textContent="OFFLINE";$("#connectionLabel").textContent="Connection error";$("#setupStatus").textContent="เชื่อมต่อไม่สำเร็จ: "+e.message;showMessage("Connection failed",e.message,"error");return false}
 }
 async function signInGoogle(){
- if(!db){$("#loginStatus").textContent="กรุณากรอก Project URL และ Publishable Key ใน Cloud Setup ก่อน";return}
- if(location.protocol==="file:"){$("#loginStatus").textContent="Google Login ใช้ไม่ได้เมื่อเปิดไฟล์ตรง ๆ ต้องเปิดผ่านเว็บไซต์ https:// หรือ localhost";return}
- $("#loginStatus").textContent="กำลังเปิด Google Login…";
- const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.href.split("#")[0]}});
- if(error){$("#loginStatus").textContent="Google Login error: "+error.message;showMessage("Google Login failed",error.message,"error")}
+ if(location.protocol==="file:"){
+  modal("loginModal",true);
+  $("#loginStatus").textContent="Google Login ใช้ไม่ได้เมื่อเปิดไฟล์ตรง ๆ ต้องเปิดผ่าน GitHub Pages (HTTPS) หรือ localhost";
+  return;
+ }
+ if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้ กรุณาลองใหม่ภายหลัง","error");return;}
+ const buttons=[$("#googleLoginBtn"),$("#loginGateBtn")];
+ buttons.forEach(b=>{if(b){b.disabled=true;b.textContent="กำลังเปิด Google…"}});
+ $("#loginStatus").textContent="กำลังเชื่อมต่อ Google Login…";
+ try{
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo,queryParams:{prompt:"select_account"}}});
+  if(error)throw error;
+  // Supabase redirects the browser to Google when OAuth starts successfully.
+ }catch(error){
+  $("#loginStatus").textContent="Google Login error: "+(error?.message||String(error));
+  showMessage("Google Login failed",error?.message||String(error),"error");
+  buttons.forEach((b,i)=>{if(b){b.disabled=false;b.textContent=i===0?"↗ Sign in with Google":"↗ Continue with Google"}});
+ }
 }
 $("#googleLoginBtn").onclick=signInGoogle;$("#loginGateBtn").onclick=signInGoogle;
-$("#loginSetupBtn").onclick=()=>{modal("loginModal",false);showPage("setup");const c=getCloudConfig();$("#supabaseUrl").value=c.url||DEFAULT_SUPABASE_URL;$("#supabaseKey").value=c.key||""};
+$("#continueGuestBtn").onclick=()=>{modal("loginModal",false);user="Guest";refreshAuthUI()};
 $("#logoutBtn").onclick=async()=>{if(!db)return;const {error}=await db.auth.signOut();if(error){showMessage("Sign out failed",error.message,"error");return}await handleAuthSession(null)};
 $("#messageClose").onclick=()=>modal("messageModal",false);$("#confirmCancel").onclick=()=>closeConfirm(false);$("#confirmAccept").onclick=()=>closeConfirm(true);
 $$("[data-close]").forEach(b=>b.onclick=()=>modal(b.dataset.close,false));
 $$('.theme-choice').forEach(b=>b.onclick=()=>applyTheme(b.dataset.color));applyTheme(localStorage.getItem(THEME_KEY)||"#b8f36b");
 $("#teamSearch").oninput=renderTeams;$("#overviewBtn").onclick=()=>showPage("overview");
 $("#settingsBtn").onclick=()=>{if(!requireAdmin())return;showPage("settings");renderSettings()};
-$("#setupBtn").onclick=()=>{showPage("setup");const c=getCloudConfig();$("#supabaseUrl").value=c.url||DEFAULT_SUPABASE_URL;$("#supabaseKey").value=c.key||"";$("#setupStatus").textContent=c.key?"มีการบันทึกคีย์ไว้ในเบราว์เซอร์นี้แล้ว":"กรอก Publishable Key เพื่อเริ่มเชื่อมต่อ"};
+
 $("#showKeyBtn").onclick=()=>{$("#supabaseKey").type=$("#supabaseKey").type==="password"?"text":"password"};
 $("#clearCloudBtn").onclick=async()=>{if(await askConfirm("Clear cloud settings?","ล้าง URL และ Publishable Key ที่บันทึกไว้ในเบราว์เซอร์นี้หรือไม่?","Clear")){localStorage.removeItem(CLOUD_CONFIG_KEY);if(db&&authSubscription)authSubscription.unsubscribe();db=null;authUser=null;isAdmin=false;$("#supabaseKey").value="";$("#setupStatus").textContent="ล้างค่าการเชื่อมต่อแล้ว";$("#liveLabel").textContent="SETUP";$("#connectionLabel").textContent="Set up cloud connection";refreshAuthUI()}};
 $("#connectCloudBtn").onclick=async()=>{const url=$("#supabaseUrl").value.trim().replace(/\/$/,"");const keyValue=$("#supabaseKey").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!keyValue){$("#setupStatus").textContent="กรุณาตรวจ Project URL และ Publishable Key";return}localStorage.setItem(CLOUD_CONFIG_KEY,JSON.stringify({url,key:keyValue}));$("#setupStatus").textContent="กำลังทดสอบการเชื่อมต่อ…";await connect()};
 $("#addTeamBtn").onclick=()=>{if(!requireAdmin())return;modal("teamModal")};
 $$(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$(".tab").forEach(x=>x.classList.toggle("active",x===b));renderTeam()});
 $("#saveReport").onclick=async()=>{
- if(!authUser||!db){showMessage("Sign in required","กรุณาเข้าสู่ระบบ Google และเชื่อมต่อ Supabase ก่อนบันทึกรายงาน","error");return}
- const old=myReport();const next={id:old?.id||makeId(),team_number:selected,author:user,owner_id:authUser.id,values:readValues(),updated_at:new Date().toISOString()};
- const {error}=await db.from("scouting_reports").upsert(next);if(error){showMessage("Cloud save failed",error.message,"error");return}
- const i=state.reports.findIndex(r=>r.id===next.id);if(i>=0)state.reports[i]=next;else state.reports.push(next);persist();showMessage("Saved","บันทึกรายงานของคุณเรียบร้อยแล้ว");
+ if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้","error");return}
+ const old=authUser?myReport():null;const next={id:makeId(),team_number:selected,author:user||("Guest-"+guestId.slice(0,5)),owner_id:authUser?.id||null,values:readValues(),updated_at:new Date().toISOString()};
+ const result=old?await db.from("scouting_reports").update({...next,id:old.id}).eq("id",old.id):await db.from("scouting_reports").insert(next);
+ if(result.error){showMessage("Cloud save failed",result.error.message,"error");return}
+ if(old){const i=state.reports.findIndex(r=>r.id===old.id);if(i>=0)state.reports[i]={...next,id:old.id}}else state.reports.push(next);persist();showMessage("Submitted","ส่งรายงานเรียบร้อยแล้ว"+(authUser?"":" · Guest ไม่สามารถแก้ไขหรือลบรายงานที่ส่งแล้วได้"));
 };
 $("#postComment").onclick=async()=>{
- const body=$("#commentInput").value.trim();if(!body)return;if(!authUser||!db){showMessage("Sign in required","กรุณาเข้าสู่ระบบก่อนโพสต์ความคิดเห็น","error");return}
+ const body=$("#commentInput").value.trim();if(!body)return;if(!authUser||!db){showMessage("Google Login required","การแสดงความคิดเห็นต้องเข้าสู่ระบบ Google ก่อน","error");return}
  const c={id:makeId(),team_number:selected,author:user,owner_id:authUser.id,body,created_at:new Date().toISOString()};const {error}=await db.from("team_comments").insert(c);if(error){showMessage("Comment failed",error.message,"error");return}state.comments.push(c);$("#commentInput").value="";persist();
 };
 $("#saveTeam").onclick=async()=>{if(!requireAdmin())return;const n=$("#newTeamNumber").value.trim(),name=$("#newTeamName").value.trim();if(!n||!name)return;if(state.teams.some(t=>t.team_number===n)){showMessage("Duplicate team","มีหมายเลขทีมนี้อยู่แล้ว","error");return}const next={...state,teams:[...state.teams,{team_number:n,team_name:name}]};if(await saveShared(next)){modal("teamModal",false);$("#newTeamNumber").value=$("#newTeamName").value="";openTeam(n)}};
@@ -287,8 +306,11 @@ $("#resetFieldsBtn").onclick=async()=>{if(!requireAdmin())return;if(await askCon
 $("#saveSeason").onclick=async()=>{if(!requireAdmin())return;const season=$("#seasonName").value.trim()||"FTC Season";if(await saveShared({...state,season}))showMessage("Season saved","บันทึกชื่อฤดูกาลแล้ว")};
 async function start(){
  render();
- const cfg=getCloudConfig();$("#supabaseUrl").value=cfg.url||DEFAULT_SUPABASE_URL;$("#supabaseKey").value=cfg.key||"";
- if(cfg.key)await connect();else{showPage("setup");$("#setupStatus").textContent="ใส่ Publishable Key เพื่อเชื่อมต่อฐานข้อมูล จากนั้นล็อกอิน Google";}
+ if(!DEFAULT_SUPABASE_KEY || DEFAULT_SUPABASE_KEY.includes("PASTE_SUPABASE")){
+   $("#liveLabel").textContent="SET KEY";$("#connectionLabel").textContent="ต้องใส่ Publishable Key ในไฟล์ index.html ก่อนเผยแพร่";
+   showMessage("ยังขาด Publishable Key","เปิด index.html แล้วแทนที่ PASTE_SUPABASE_PUBLISHABLE_KEY_HERE ด้วย Supabase Publishable Key (sb_publishable_...) จากนั้นอัปโหลด GitHub อีกครั้ง","error");return;
+ }
+ await connect();
 }
 start();
 </script></body></html>
