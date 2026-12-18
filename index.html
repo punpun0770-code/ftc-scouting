@@ -2,6 +2,7 @@
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FTC Scouting Hub</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if(!window.supabase?.createClient){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>')}</script>
 <style>
 :root{--bg:#0b0e13;--panel:#121720;--panel2:#171f2b;--line:#263142;--text:#edf2f8;--muted:#8996a8;--accent:#b8f36b;--blue:#75b7ff;--red:#ff8585}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 12px}button:hover{border-color:#71839d}button.primary{background:var(--accent);color:#11180b;border-color:var(--accent);font-weight:700}button.ghost{background:transparent}input,textarea,select{width:100%;background:#0d121a;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);outline:none}input:focus,textarea:focus,select:focus{border-color:var(--accent)}textarea{min-height:90px;resize:vertical}.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}.sidebar{border-right:1px solid var(--line);background:#0e131b;padding:20px 14px;display:flex;flex-direction:column;gap:15px}.brand{display:flex;gap:11px;align-items:center;padding:2px 8px 15px;border-bottom:1px solid var(--line)}.mark{width:37px;height:37px;border-radius:11px;background:var(--accent);color:#10170b;display:grid;place-items:center;font-weight:900;font-size:17px}.brand b{letter-spacing:.08em}.brand small,.muted{color:var(--muted)}.side-label{font-size:10px;letter-spacing:.15em;color:var(--muted);font-weight:800;padding:0 9px}.team-list{overflow:auto;max-height:calc(100vh - 330px);display:flex;flex-direction:column;gap:5px;scrollbar-width:none;-ms-overflow-style:none}.team-list::-webkit-scrollbar{display:none;width:0;height:0}.team-row{display:flex;align-items:center;gap:5px}.team-row .team{flex:1;min-width:0}.delete-team{flex:0 0 30px;width:30px;height:30px;padding:0;border-color:transparent;background:transparent;color:var(--muted);opacity:.65}.delete-team:hover{color:var(--red);border-color:#633b43;opacity:1}.team{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;background:transparent;border-color:transparent;padding:9px}.team.active{background:#1a2431;border-color:#314156}.team span:first-child{min-width:0}.team strong{display:block;font-size:13px}.team small{color:var(--muted);font-size:11px}.team .dot{width:6px;height:6px;background:var(--accent);border-radius:50%}.side-bottom{margin-top:auto;display:grid;gap:8px}.main{min-width:0;padding:25px clamp(16px,3vw,42px)}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}.eyebrow{font-size:10px;color:var(--accent);font-weight:800;letter-spacing:.18em}.top h1{font-size:25px;margin:4px 0 0}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.live{width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px #b8f36b}.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow:auto}.tab{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);white-space:nowrap}.tab.active{color:var(--accent);border-bottom:2px solid var(--accent)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:5px}.card{margin-bottom:14px}.card h2{font-size:15px;margin:0 0 14px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.section-head h2{margin:0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:grid;gap:6px}.field label{font-size:12px;color:#aab6c5}.field.full{grid-column:1/-1}.choice{display:flex;flex-wrap:wrap;gap:8px}.choice label{display:flex;align-items:center;gap:6px;background:#0d121a;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.choice input{width:auto;accent-color:var(--accent)}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.pill{border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:var(--muted);font-size:11px}.entry{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:9px;background:#0e141d}.entry-head{display:flex;justify-content:space-between;gap:10px}.entry p{margin:8px 0 0;white-space:pre-wrap}.diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.compare-item{background:#0e141d;border:1px solid var(--line);border-radius:9px;padding:12px}.compare-item h3{font-size:13px;margin:0 0 8px}.compare-item p{margin:4px 0;color:#c7d1de}.different{color:var(--red);font-size:11px}.same{color:var(--accent);font-size:11px}.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:18px;z-index:5}.modal.show{display:grid}.dialog{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px}.dialog h2{margin:0 0 15px}.dialog .field{margin:10px 0}.notice{padding:12px;border-radius:9px;background:#172231;color:#b9c9da;font-size:12px}.danger{color:var(--red)}.hidden{display:none!important}
@@ -92,6 +93,25 @@ body.light .choice label{background:#fff}
 body.light .tabs{background:var(--bg)}
 body.light .notice{background:#e7eef7;color:#33465c}
 @media(max-width:800px){.top-actions{margin-left:auto}.profile-button{max-width:150px}.profile-menu{right:0}.settings-grid{grid-template-columns:1fr}.top{align-items:center}}
+
+/* Smooth, restrained motion */
+button,.team,.card,.stat,.entry,.compare-item,.profile-menu,.dialog{transition:transform .18s ease,opacity .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+button:not(:disabled):hover{transform:translateY(-1px)}
+button:not(:disabled):active{transform:translateY(0) scale(.985)}
+.card,.stat,.compare-item,.entry{animation:soft-rise .38s cubic-bezier(.2,.75,.25,1) both}
+.team-row{animation:soft-fade .28s ease both}
+.modal.show{animation:veil-in .18s ease both}
+.modal.show .dialog{animation:dialog-in .24s cubic-bezier(.2,.8,.2,1) both}
+.profile-menu.show{animation:menu-in .16s ease both}
+.live{animation:live-pulse 2.2s ease-in-out infinite}
+@keyframes soft-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes soft-fade{from{opacity:0}to{opacity:1}}
+@keyframes veil-in{from{opacity:0}to{opacity:1}}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes menu-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes live-pulse{0%,100%{box-shadow:0 0 0 0 #b8f36b22}50%{box-shadow:0 0 0 5px #b8f36b08}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style></head><body>
 <div class="app">
 <aside class="sidebar">
@@ -165,7 +185,7 @@ body.light .notice{background:#e7eef7;color:#33465c}
  </div></div>
 <script>
 const DEFAULT_SUPABASE_URL = "https://hmvxrinyzxuxmczookrx.supabase.co";
-// ใส่ Supabase Publishable Key (sb_publishable_...) ตรงนี้ก่อนอัปโหลด GitHub
+// Supabase Publishable Key for this project (safe for browser use when RLS is enabled)
 const DEFAULT_SUPABASE_KEY = "sb_publishable_42ptCzqMKgX84Rn4xZ98TA_zJ1ktzNZ";
 const LOCAL_KEY = "ftc-scouting-hub-v1";
 const THEME_KEY = "ftc_scout_theme";
@@ -307,15 +327,15 @@ async function connect(){
   if(session?.user?.is_anonymous && session.user.identities?.some(identity=>identity.provider==="google")){
    const refreshed=await db.auth.refreshSession();if(!refreshed.error)session=refreshed.data.session||session;
   }
-  if(session){await handleAuthSession(session);localStorage.setItem(WELCOME_DISMISSED_KEY,"1");}
-  else{authUser=null;isAdmin=false;user=localStorage.getItem(GUEST_NAME_KEY)||"Guest";refreshAuthUI();await loadSharedData();if(!localStorage.getItem(WELCOME_DISMISSED_KEY))openWelcome();}
+  if(session){modal("welcomeModal",false);await handleAuthSession(session);sessionStorage.setItem(WELCOME_DISMISSED_KEY,"1");}
+  else{authUser=null;isAdmin=false;user=localStorage.getItem(GUEST_NAME_KEY)||"Guest";refreshAuthUI();await loadSharedData();if(!sessionStorage.getItem(WELCOME_DISMISSED_KEY))openWelcome();}
   return true;
- }catch(e){db=null;$("#liveLabel").textContent="OFFLINE";$("#connectionLabel").textContent="Connection error";showMessage("Connection failed",e.message,"error");return false}
+ }catch(e){$("#liveLabel").textContent="OFFLINE";$("#connectionLabel").textContent="Connection error: "+(e?.message||String(e));if(!db)console.error("Supabase client was not initialized",e);showMessage("Connection failed",e?.message||String(e),"error");return false}
 }
 async function startGuestSession(){
  if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้ กรุณาลองใหม่ภายหลัง","error");return false}
  const display=$("#guestDisplayName")?.value.trim()||"Guest";
- localStorage.setItem(GUEST_NAME_KEY,display);localStorage.setItem(WELCOME_DISMISSED_KEY,"1");user=display;
+ localStorage.setItem(GUEST_NAME_KEY,display);sessionStorage.setItem(WELCOME_DISMISSED_KEY,"1");user=display;
  try{
   const {data,error}=await db.auth.signInAnonymously({options:{data:{display_name:display}}});
   if(error)throw error;
@@ -346,7 +366,7 @@ async function signInGoogle(){
  }
 }
 $("#loginGateBtn").onclick=signInGoogle;$("#continueGuestBtn").onclick=startGuestSession;
-$("#welcomeClose").onclick=()=>{localStorage.setItem(WELCOME_DISMISSED_KEY,"1");modal("welcomeModal",false)};
+$("#welcomeClose").onclick=()=>{sessionStorage.setItem(WELCOME_DISMISSED_KEY,"1");modal("welcomeModal",false)};
 $("#profileBtn").onclick=()=>{const menu=$("#profileMenu");menu.classList.toggle("show");$("#profileBtn").setAttribute("aria-expanded",menu.classList.contains("show")?"true":"false")};
 document.addEventListener("click",e=>{if(!e.target.closest("#profileBtn")&&!e.target.closest("#profileMenu")){$("#profileMenu").classList.remove("show");$("#profileBtn").setAttribute("aria-expanded","false")}});
 $("#menuProfileBtn").onclick=()=>{$("#profileMenu").classList.remove("show");openProfile()};
@@ -360,7 +380,7 @@ $("#languageSelect").onchange=e=>{currentLanguage=e.target.value;localStorage.se
 $("#appearanceSelect").onchange=e=>applyMode(e.target.value);
 $("#messageClose").onclick=()=>modal("messageModal",false);$("#confirmCancel").onclick=()=>closeConfirm(false);$("#confirmAccept").onclick=()=>closeConfirm(true);
 $$("[data-close]").forEach(b=>b.onclick=()=>modal(b.dataset.close,false));
-$('.theme-swatch').forEach(b=>b.onclick=()=>applyTheme(b.dataset.color));applyTheme(localStorage.getItem(THEME_KEY)||"#b8f36b");applyMode(localStorage.getItem(MODE_KEY)||"dark");applyLanguage();
+$$(".theme-swatch").forEach(b=>b.onclick=()=>applyTheme(b.dataset.color));applyTheme(localStorage.getItem(THEME_KEY)||"#b8f36b");applyMode(localStorage.getItem(MODE_KEY)||"dark");applyLanguage();
 $("#teamSearch").oninput=renderTeams;$("#overviewBtn").onclick=()=>showPage("overview");
 $("#settingsBtn").onclick=()=>{if(!requireAdmin())return;showPage("settings");renderSettings()};
 $("#addTeamBtn").onclick=()=>{if(!requireAdmin())return;modal("teamModal")};
@@ -385,12 +405,24 @@ $("#saveField").onclick=async()=>{if(!requireAdmin())return;const label=$("#fiel
 $("#resetFieldsBtn").onclick=async()=>{if(!requireAdmin())return;if(await askConfirm("Reset scouting fields?","แทนที่หัวข้อทั้งหมดด้วยค่าเริ่มต้นหรือไม่? รายงานเก่าจะยังเก็บค่าเดิมไว้","Reset fields")){await saveShared({...state,fields:DEFAULT_FIELDS})}};
 $("#saveSeason").onclick=async()=>{if(!requireAdmin())return;const season=$("#seasonName").value.trim()||"FTC Season";if(await saveShared({...state,season}))showMessage("Season saved","บันทึกชื่อฤดูกาลแล้ว")};
 async function start(){
- render();
- if(!DEFAULT_SUPABASE_KEY || DEFAULT_SUPABASE_KEY.includes("PASTE_SUPABASE")){
-   $("#liveLabel").textContent="NEEDS KEY";$("#connectionLabel").textContent="Publishable Key is not configured";
-   showMessage("ยังไม่ได้ใส่ Publishable Key","เปิด index.html แล้วแทนที่ PASTE_SUPABASE_PUBLISHABLE_KEY_HERE ด้วย Supabase Publishable Key ก่อนอัปโหลด GitHub","error");return;
+ try{
+  render();
+  // Show the welcome gate on the first visit, even if cloud setup is incomplete.
+  if(!sessionStorage.getItem(WELCOME_DISMISSED_KEY))openWelcome();
+  if(!DEFAULT_SUPABASE_KEY || DEFAULT_SUPABASE_KEY.includes("PASTE_SUPABASE")){
+    $("#liveLabel").textContent="NEEDS KEY";
+    $("#connectionLabel").textContent="Publishable Key is not configured";
+    $("#loginStatus").textContent="ยังไม่ได้ตั้งค่า Supabase Publishable Key จึงยังเข้าสู่ระบบหรือบันทึกข้อมูลออนไลน์ไม่ได้ กรุณาใส่ Key ในไฟล์ index.html แล้วอัปโหลดใหม่";
+    return;
+  }
+  await connect();
+ }catch(error){
+  console.error("FTC Scouting Hub startup failed",error);
+  $("#liveLabel").textContent="STARTUP ERROR";
+  $("#connectionLabel").textContent=error?.message||String(error);
+  if(!sessionStorage.getItem(WELCOME_DISMISSED_KEY))openWelcome();
+  showMessage("เปิดเว็บไม่สำเร็จ",error?.message||String(error),"error");
  }
- await connect();
 }
 start();
 </script></body></html>

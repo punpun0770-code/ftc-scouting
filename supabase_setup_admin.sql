@@ -61,7 +61,7 @@ revoke all on function public.is_ftc_admin() from public, anon;
 grant execute on function public.is_ftc_admin() to authenticated;
 
 -- Remove every previous policy on these tables so permissive prototype policies
--- cannot accidentally continue granting anonymous access.
+-- cannot accidentally continue granting unintended access.
 do $$
 declare p record;
 begin
@@ -83,13 +83,13 @@ revoke all on public.app_state, public.scouting_reports, public.team_comments fr
 grant usage on schema public to anon, authenticated;
 -- Public visitors can read shared directory, scouting reports and comments.
 grant select on public.app_state, public.scouting_reports, public.team_comments to anon;
--- Guest can submit a NEW report only. No update/delete permission for anon.
-grant insert on public.scouting_reports to anon;
+-- Unauthenticated public visitors can read only. Guests use Supabase anonymous Auth and
+-- therefore receive the authenticated role plus their own auth.uid().
 grant select, insert, update, delete on public.app_state to authenticated;
 grant select, insert, update, delete on public.scouting_reports to authenticated;
 grant select, insert, update, delete on public.team_comments to authenticated;
 
--- Everyone (including Guest) can read the shared team directory and reports.
+-- Public visitors can read the shared directory and reports. Guest sessions can also read these rows.
 create policy "public_read_app_state" on public.app_state
 for select to anon, authenticated using (true);
 create policy "admins_manage_app_state" on public.app_state
@@ -97,9 +97,8 @@ for all to authenticated using (public.is_ftc_admin()) with check (public.is_ftc
 
 create policy "public_read_reports" on public.scouting_reports
 for select to anon, authenticated using (true);
--- Guest submissions must have NULL owner_id. Guests receive INSERT only.
-create policy "guest_insert_reports" on public.scouting_reports
-for insert to anon with check (owner_id is null);
+-- Guest users are Supabase anonymous-auth users (role authenticated), not raw anon visitors.
+-- This gives each Guest a stable auth.uid() on that browser so only they can edit their report.
 create policy "scouts_insert_own_reports" on public.scouting_reports
 for insert to authenticated with check (owner_id = auth.uid() or public.is_ftc_admin());
 create policy "scouts_update_own_reports" on public.scouting_reports
@@ -108,14 +107,23 @@ with check (owner_id = auth.uid() or public.is_ftc_admin());
 create policy "admins_delete_reports" on public.scouting_reports
 for delete to authenticated using (public.is_ftc_admin());
 
--- Comments are public to read; posting/editing requires Google Login.
+-- Comments are public to read; posting/editing requires a permanent Google-authenticated account.
 create policy "public_read_comments" on public.team_comments
 for select to anon, authenticated using (true);
 create policy "scouts_insert_own_comments" on public.team_comments
-for insert to authenticated with check (owner_id = auth.uid() or public.is_ftc_admin());
+for insert to authenticated with check (
+  (owner_id = auth.uid() and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false)
+  or public.is_ftc_admin()
+);
 create policy "scouts_update_own_comments" on public.team_comments
-for update to authenticated using (owner_id = auth.uid() or public.is_ftc_admin())
-with check (owner_id = auth.uid() or public.is_ftc_admin());
+for update to authenticated using (
+  (owner_id = auth.uid() and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false)
+  or public.is_ftc_admin()
+)
+with check (
+  (owner_id = auth.uid() and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false)
+  or public.is_ftc_admin()
+);
 create policy "admins_delete_comments" on public.team_comments
 for delete to authenticated using (public.is_ftc_admin());
 
@@ -170,6 +178,12 @@ begin
     end loop;
   end if;
 end $$;
+
+
+-- Initial administrator account (safe to run repeatedly).
+insert into public.ftc_admins(email)
+values (lower('punpun0770@gmail.com'))
+on conflict (email) do nothing;
 
 commit;
 
