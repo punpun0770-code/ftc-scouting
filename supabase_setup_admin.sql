@@ -168,5 +168,6 @@ end $$;
 commit;
 
 -- AFTER adding your Google email, run this separately (replace the example email):
--- insert into public.ftc_admins(email) values (lower('YOUR_GOOGLE_EMAIL@gmail.com'))
--- on conflict (email) do nothing;
+insert into public.ftc_admins(email)
+values (lower('YOUR_GOOGLE_EMAIL@gmail.com'))
+on conflict (email) do nothing;
