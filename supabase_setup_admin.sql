@@ -169,5 +169,5 @@ commit;
 
 -- AFTER adding your Google email, run this separately (replace the example email):
 insert into public.ftc_admins(email)
-values (lower('YOUR_GOOGLE_EMAIL@gmail.com'))
+values (lower('29844@tpn.ac.th'))
 on conflict (email) do nothing;
