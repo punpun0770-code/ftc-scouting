@@ -111,6 +111,27 @@ button:not(:disabled):active{transform:translateY(0) scale(.985)}
 @keyframes live-pulse{0%,100%{box-shadow:0 0 0 0 #b8f36b22}50%{box-shadow:0 0 0 5px #b8f36b08}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* Scouting report UX */
+.team-unread{display:inline-flex;align-items:center;gap:5px;margin-left:7px;padding:2px 7px;border-radius:999px;background:rgba(239,68,68,.14);color:#ff7272;font-size:10px;font-weight:800;line-height:1.5;white-space:nowrap}
+.team-unread::before{content:"";width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 9px rgba(239,68,68,.65)}
+.report-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.report-tools select{width:auto;min-width:170px;padding:7px 9px;font-size:12px}
+.report-card{display:grid;gap:9px;transition:transform .18s ease,border-color .18s ease}
+.report-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.report-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.report-account{font-size:10px}
+.report-open{justify-self:start;padding:5px 9px;font-size:12px}
+.report-action{padding:5px 9px;font-size:12px}
+.report-detail-content{max-height:min(58vh,560px);overflow:auto;padding-right:3px}
+.report-detail-field{padding:10px 0;border-bottom:1px solid var(--line)}
+.report-detail-field:last-child{border-bottom:0}
+.report-detail-field b{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+.report-detail-field p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.report-detail-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+button.danger-button{background:#7f1d1d;color:#fff;border-color:#991b1b}
+body.light .report-card{background:#f5f7fa}
+
 </style></head><body>
 <div class="app">
 <aside class="sidebar">
@@ -136,7 +157,7 @@ button:not(:disabled):active{transform:translateY(0) scale(.985)}
   <div class="grid"><div class="stat"><small>TEAM NUMBER</small><strong id="teamNumber">—</strong></div><div class="stat"><small>REPORTS</small><strong id="teamReports">0</strong></div><div class="stat"><small>CONTRIBUTORS</small><strong id="teamContributors">0</strong></div></div>
   <div id="scoutPane">
    <div class="card"><div class="section-head"><h2>My scouting report</h2><span class="pill" id="scoutAuthor">Not signed in</span></div><div id="scoutFields" class="form-grid"></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="primary" id="saveReport">Save my report</button></div></div>
-   <div class="card"><div class="section-head"><h2>Other scouts' reports</h2><span class="pill">Read only</span></div><div id="otherReports"></div></div>
+   <div class="card"><div class="section-head"><h2>Scouting reports</h2><div class="report-tools"><label class="muted" for="reportSort" style="font-size:11px">Sort</label><select id="reportSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="login_first">Login → Guest</option><option value="guest_first">Guest → Login</option></select></div></div><div id="otherReports"></div></div>
   </div>
   <div id="comparePane" class="hidden"><div class="card"><div class="section-head"><h2>Compare scouting reports</h2><span class="pill">Differences highlighted</span></div><div id="compareContent"></div></div></div>
   <div id="commentsPane" class="hidden"><div class="card"><h2>Team comments</h2><div class="field"><label>Write a comment</label><textarea id="commentInput" placeholder="Share a note about this team's robot or match…"></textarea></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="primary" id="postComment">Post comment</button></div><div id="teamComments"></div></div></div>
@@ -173,6 +194,7 @@ button:not(:disabled):active{transform:translateY(0) scale(.985)}
   </div>
   <div class="row" style="justify-content:space-between;flex-wrap:wrap"><button id="profileLoginBtn" class="primary">↗ Sign in with Google</button><button id="profileLogoutBtn" class="danger hidden">Sign out</button><button data-close="profileModal">Done</button></div>
  </div></div>
+<div class="modal" id="reportDetailModal"><div class="dialog report-detail-dialog"><div class="section-head"><div><h2 id="reportDetailTitle">Scouting report</h2><div class="muted" id="reportDetailMeta"></div></div><button type="button" data-close="reportDetailModal" aria-label="Close">×</button></div><div id="reportDetailContent" class="report-detail-content"></div><div class="report-detail-actions"><button id="reportDetailDelete" class="danger-button hidden" type="button">Delete report</button><button type="button" data-close="reportDetailModal">Close</button></div></div></div>
 <div class="modal" id="confirmModal"><div class="dialog confirm-dialog">
   <div class="confirm-symbol" id="confirmSymbol">!</div><h2 id="confirmTitle">Confirm action</h2>
   <p id="confirmMessage" class="muted"></p>
@@ -211,6 +233,9 @@ function getCloudConfig(){return {url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_
 function loadState(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY))||{teams:SEED_TEAMS,fields:DEFAULT_FIELDS,reports:[],comments:[],season:"FTC Season 2026–2027"}}catch{return {teams:SEED_TEAMS,fields:DEFAULT_FIELDS,reports:[],comments:[],season:"FTC Season 2026–2027"}}}
 let db=null, state=loadState(), user=localStorage.getItem(GUEST_NAME_KEY)||"Guest", authUser=null, isAdmin=false, selected=null, tab="scout", editingField=null, authSubscription=null, realtimeChannel=null, confirmResolve=null, authTask=Promise.resolve();
 let currentLanguage=localStorage.getItem(LANG_KEY)==="th"?"th":"en";
+let reportSort=localStorage.getItem("ftc_report_sort")||"newest";
+let activeReportId=null;
+const SEEN_PREFIX="ftc_seen_teams_v2_";
 function modal(id,on=true){const el=$("#"+id);if(el)el.classList.toggle("show",on)}
 function applyTheme(color){
  document.documentElement.style.setProperty("--accent",color);
@@ -255,17 +280,44 @@ function refreshAuthUI(){
  $("#accountLabel").innerHTML=signed?`${esc(label)} · <span class="auth-role">${isAdmin?"ADMIN":anonymous?"GUEST":"SCOUT"}</span>`:`Public visitor · <span class="auth-role">READ ONLY</span>`;
  $("#profileButtonName").textContent=label;$("#profileAvatar").textContent=(label.trim()[0]||"G").toUpperCase();
 }
+function seenKey(){return SEEN_PREFIX+(authUser?.id||"visitor")}
+function readSeenMap(){try{return JSON.parse(localStorage.getItem(seenKey())||"{}")||{}}catch{return {}}}
+function writeSeenMap(map){try{localStorage.setItem(seenKey(),JSON.stringify(map))}catch(e){console.warn("Unread markers unavailable",e)}}
+function reportTime(r){const v=r.updated_at||r.created_at;const n=v?new Date(v).getTime():0;return Number.isFinite(n)?n:0}
+function ensureUnreadBaselines(){
+ const map=readSeenMap();let changed=false;
+ for(const team of state.teams){
+  if(map[team.team_number]===undefined){
+   const activity=[...state.reports,...state.comments].filter(x=>x.team_number===team.team_number);
+   const latest=activity.reduce((m,x)=>Math.max(m,reportTime(x)),0);
+   map[team.team_number]=latest||Date.now();changed=true;
+  }
+ }
+ if(changed)writeSeenMap(map);
+}
+function unreadCount(teamNumber){
+ const map=readSeenMap();const last=Number(map[teamNumber]||0);
+ // Count both new scouting reports and new team comments from other contributors.
+ return [...state.reports,...state.comments].filter(x=>x.team_number===teamNumber&&x.owner_id!==authUser?.id&&reportTime(x)>last).length;
+}
+function markTeamSeen(teamNumber){const map=readSeenMap();map[teamNumber]=Date.now();writeSeenMap(map)}
+function reportKind(r){return r.account_type==="login"?"login":r.account_type==="guest"?"guest":"unknown"}
+function reportKindLabel(r){const kind=reportKind(r);return kind==="login"?"Google Login":kind==="guest"?"Guest":"Legacy / unknown"}
+function canDeleteRecord(record){return !!authUser&&!!record&&(isAdmin||record.owner_id===authUser.id)}
+function sortedReports(reports){const arr=reports.slice();if(reportSort==="oldest")return arr.sort((a,b)=>reportTime(a)-reportTime(b)||String(a.id).localeCompare(String(b.id)));if(reportSort==="login_first"||reportSort==="guest_first"){const rank=kind=>reportSort==="login_first"?({login:0,guest:1,unknown:2}[kind]):({guest:0,login:1,unknown:2}[kind]);return arr.sort((a,b)=>rank(reportKind(a))-rank(reportKind(b))||reportTime(b)-reportTime(a)||String(a.id).localeCompare(String(b.id)))}return arr.sort((a,b)=>reportTime(b)-reportTime(a)||String(a.id).localeCompare(String(b.id)))}
 function render(){renderTeams();$("#teamCount").textContent=state.teams.length;$("#reportCount").textContent=state.reports.length;$("#commentCount").textContent=state.comments.length;$("#seasonName").value=state.season||"";renderOverview();if(selected)renderTeam();if(!$("#settingsView").classList.contains("hidden"))renderSettings();refreshAuthUI()}
 function persist(){localStorage.setItem(LOCAL_KEY,JSON.stringify(state));render()}
 function renderTeams(){
+ ensureUnreadBaselines();
  const q=$("#teamSearch").value.toLowerCase();
- $("#teamList").innerHTML=state.teams.filter(t=>(t.team_number+" "+t.team_name).toLowerCase().includes(q)).map(t=>`<div class="team-row"><button class="team ${selected===t.team_number?"active":""}" data-team="${esc(t.team_number)}"><span><strong>${esc(t.team_name)}</strong><small>#${esc(t.team_number)}</small></span><span class="dot"></span></button>${isAdmin?`<button class="delete-team" data-delete-team="${esc(t.team_number)}" title="Delete team" aria-label="Delete ${esc(t.team_name)}">✕</button>`:""}</div>`).join("");
+ $("#teamList").innerHTML=state.teams.filter(t=>(t.team_number+" "+t.team_name).toLowerCase().includes(q)).map(t=>{const count=unreadCount(t.team_number);return `<div class="team-row"><button class="team ${selected===t.team_number?"active":""}" data-team="${esc(t.team_number)}"><span><strong>${esc(t.team_name)}</strong><small>#${esc(t.team_number)}</small></span><span>${count?`<span class="team-unread" title="${count} new updates">${count}</span>`:'<span class="dot"></span>'}</span></button>${isAdmin?`<button class="delete-team" data-delete-team="${esc(t.team_number)}" title="Delete team" aria-label="Delete ${esc(t.team_name)}">✕</button>`:""}</div>`}).join("");
  $$('[data-team]').forEach(b=>b.onclick=()=>openTeam(b.dataset.team));
  $$('[data-delete-team]').forEach(b=>b.onclick=()=>deleteTeam(b.dataset.deleteTeam));
 }
+
 function renderOverview(){$("#overviewTeams").innerHTML=state.teams.slice(0,12).map(t=>`<div class="compare-item"><b>${esc(t.team_name)}</b><p class="muted">#${esc(t.team_number)}</p><button data-open="${esc(t.team_number)}">Open team →</button></div>`).join("")||'<div class="empty">No teams yet</div>';$$('[data-open]').forEach(b=>b.onclick=()=>openTeam(b.dataset.open))}
 function showPage(page){["overview","team","settings"].forEach(p=>$("#"+p+"View").classList.toggle("hidden",page!==p));$("#pageTitle").textContent=page==="overview"?t("Overview","ภาพรวม"):page==="settings"?t("Admin Tools","เครื่องมือแอดมิน"):(state.teams.find(t=>t.team_number===selected)?.team_name||t("Team","ทีม"))}
-function openTeam(n){selected=n;tab="scout";showPage("team");$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));render()}
+function openTeam(n){selected=n;markTeamSeen(n);tab="scout";showPage("team");$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));render()}
 function myReport(){return state.reports.find(r=>r.team_number===selected&&authUser&&r.owner_id===authUser.id)}
 function fieldInput(f,v){if(f.type==="textarea")return `<textarea data-field="${esc(f.id)}">${esc(v)}</textarea>`;if(f.type==="select")return `<select data-field="${esc(f.id)}"><option value="">Select…</option>${(f.options||[]).map(o=>`<option value="${esc(o)}" ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;if(f.type==="checkbox")return `<div class="choice"><label><input data-field="${esc(f.id)}" type="checkbox" ${v===true?"checked":""}> Yes</label></div>`;return `<input data-field="${esc(f.id)}" type="${f.type==="number"?"number":"text"}" value="${esc(v)}">`}
 function renderTeam(){
@@ -273,13 +325,45 @@ function renderTeam(){
  $("#pageTitle").textContent=t.team_name;$("#teamNumber").textContent="#"+t.team_number;$("#scoutAuthor").textContent=user+(authUser?.is_anonymous?" · Guest":authUser?" · Google":" · Read only");
  const reports=state.reports.filter(r=>r.team_number===selected);$("#teamReports").textContent=reports.length;$("#teamContributors").textContent=new Set(reports.map(r=>r.author)).size;
  const mine=myReport();$("#scoutFields").innerHTML=state.fields.map(f=>{const v=(mine?.values||{})[f.id]??"";return `<div class="field ${f.type==="textarea"?"full":""}"><label>${esc(f.label)}</label>${fieldInput(f,v)}</div>`}).join("");
- $("#otherReports").innerHTML=reports.filter(r=>!authUser || r.owner_id!==authUser.id).map(r=>`<div class="entry"><div class="entry-head"><b>${esc(r.author)}</b><span class="pill">${r.updated_at?new Date(r.updated_at).toLocaleString():""}</span></div>${state.fields.map(f=>r.values?.[f.id]!==undefined&&r.values[f.id]!==""?`<p><b>${esc(f.label)}:</b> ${esc(Array.isArray(r.values[f.id])?r.values[f.id].join(", "):r.values[f.id])}</p>`:"").join("")}</div>`).join("")||'<div class="empty">ยังไม่มีรายงานจากคนอื่น</div>';
- renderCompare();renderComments();$("#scoutPane").classList.toggle("hidden",tab!=="scout");$("#comparePane").classList.toggle("hidden",tab!=="compare");$("#commentsPane").classList.toggle("hidden",tab!=="comments");applyLanguage();
+ renderReportList();renderCompare();renderComments();$("#scoutPane").classList.toggle("hidden",tab!=="scout");$("#comparePane").classList.toggle("hidden",tab!=="compare");$("#commentsPane").classList.toggle("hidden",tab!=="comments");applyLanguage();
 }
+function renderReportList(){
+ if(!selected)return;
+ const reports=sortedReports(state.reports.filter(r=>r.team_number===selected));
+ $("#otherReports").innerHTML=reports.map(r=>{const date=reportTime(r)?new Date(reportTime(r)).toLocaleString():"Date unavailable";const mine=canDeleteRecord(r);const kind=reportKindLabel(r);return `<article class="entry report-card"><div class="entry-head"><b>${esc(r.author||"Unknown scout")}</b><span class="pill">${esc(date)}</span></div><div class="report-meta"><span class="pill report-account">${esc(kind)}</span>${r.owner_id===authUser?.id?'<span class="pill">Your report</span>':""}</div><button class="ghost report-open" type="button" data-report-view="${esc(r.id)}">View report details ↗</button>${mine?`<div class="row" style="justify-content:flex-end"><button class="danger-button report-action" type="button" data-delete-report="${esc(r.id)}">Delete</button></div>`:""}</article>`}).join("")||'<div class="empty">ยังไม่มีรายงานในทีมนี้</div>';
+ $$('[data-report-view]').forEach(b=>b.onclick=()=>openReportDetail(b.dataset.reportView));
+ $$('[data-delete-report]').forEach(b=>b.onclick=()=>deleteReport(b.dataset.deleteReport));
+}
+function openReportDetail(reportId){
+ const r=state.reports.find(x=>x.id===reportId);if(!r)return;activeReportId=reportId;
+ $("#reportDetailTitle").textContent=(r.author||"Scout")+" · Scouting report";
+ $("#reportDetailMeta").textContent=`${reportKindLabel(r)} · ${reportTime(r)?new Date(reportTime(r)).toLocaleString():"Date unavailable"} · Team #${r.team_number}`;
+ $("#reportDetailContent").innerHTML=state.fields.map(f=>{const v=r.values?.[f.id];if(v===undefined||v===null||v==="")return "";const value=Array.isArray(v)?v.join(", "):v===true?"Yes":v===false?"No":String(v);return `<div class="report-detail-field"><b>${esc(f.label)}</b><p>${esc(value)}</p></div>`}).join("")||'<div class="empty">No values in this report</div>';
+ $("#reportDetailDelete").classList.toggle("hidden",!canDeleteRecord(r));modal("reportDetailModal",true);
+}
+
 function readValues(){const values={};$$('[data-field]').forEach(el=>values[el.dataset.field]=el.type==="checkbox"?el.checked:el.value);return values}
 function renderCompare(){const rs=state.reports.filter(r=>r.team_number===selected);if(!rs.length){$("#compareContent").innerHTML='<div class="empty">ยังไม่มีข้อมูลให้เปรียบเทียบ</div>';return}const html=state.fields.map(f=>{const vals=rs.map(r=>({name:r.author,value:r.values?.[f.id]??"—"}));const distinct=new Set(vals.map(v=>JSON.stringify(v.value))).size;return `<div class="compare-item"><h3>${esc(f.label)} ${distinct>1?'<span class="different">• DIFFERENT</span>':'<span class="same">• MATCH</span>'}</h3>${vals.map(v=>`<p><b>${esc(v.name)}:</b> ${esc(v.value===true?"Yes":v.value===false?"No":v.value)}</p>`).join("")}</div>`}).join("");$("#compareContent").innerHTML=`<div class="muted" style="margin-bottom:12px">${rs.length} reports · ${new Set(rs.map(r=>r.author)).size} scouts</div><div class="diff">${html}</div>`}
-function renderComments(){const cs=state.comments.filter(c=>c.team_number===selected);$("#teamComments").innerHTML=cs.slice().reverse().map(c=>`<div class="entry"><div class="entry-head"><b>${esc(c.author)}</b><span class="pill">${c.created_at?new Date(c.created_at).toLocaleString():""}</span></div><p>${esc(c.body)}</p></div>`).join("")||'<div class="empty">ยังไม่มีความคิดเห็น</div>'}
+function renderComments(){const cs=state.comments.filter(c=>c.team_number===selected).slice().sort((a,b)=>(new Date(b.created_at||0))-(new Date(a.created_at||0)));$("#teamComments").innerHTML=cs.map(c=>`<div class="entry"><div class="entry-head"><b>${esc(c.author)}</b><span class="pill">${c.created_at?new Date(c.created_at).toLocaleString():""}</span></div><p>${esc(c.body)}</p>${canDeleteRecord(c)?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="danger-button report-action" data-delete-comment="${esc(c.id)}" type="button">Delete</button></div>`:""}</div>`).join("")||'<div class="empty">ยังไม่มีความคิดเห็น</div>';$$('[data-delete-comment]').forEach(b=>b.onclick=()=>deleteComment(b.dataset.deleteComment))}
 function renderSettings(){if(!isAdmin)return;$("#fieldSettings").innerHTML=state.fields.map(f=>`<div class="entry row"><div style="flex:1;min-width:0"><b>${esc(f.label)}</b><div class="muted">${esc(f.type)}${f.options?.length?" · "+esc(f.options.join(", ")):""}</div></div><button data-edit="${esc(f.id)}">Edit</button><button class="danger" data-del="${esc(f.id)}">Delete</button></div>`).join("");$$('[data-edit]').forEach(b=>b.onclick=()=>editField(b.dataset.edit));$$('[data-del]').forEach(b=>b.onclick=async()=>{if(!requireAdmin())return;if(await askConfirm("Delete scouting field?","ลบหัวข้อนี้ออกจากแบบฟอร์มส่วนกลางหรือไม่? ข้อมูลรายงานเก่าจะยังคงอยู่","Delete")){const next={...state,fields:state.fields.filter(f=>f.id!==b.dataset.del)};await saveShared(next)}})}
+async function deleteReport(reportId){
+ const r=state.reports.find(x=>x.id===reportId);if(!r)return;
+ if(!canDeleteRecord(r)){showMessage("Delete not allowed","คุณลบได้เฉพาะรายงานของตัวเองเท่านั้น","error");return}
+ if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้","error");return}
+ if(!await askConfirm("Delete scouting report?","ต้องการลบรายงานนี้ถาวรหรือไม่?","Delete",true))return;
+ const {data,error}=await db.from("scouting_reports").delete().eq("id",reportId).select("id");
+ if(error||!data?.length){showMessage("Delete failed",error?.message||"ไม่มีสิทธิ์ลบรายการนี้ หรือข้อมูลถูกลบไปแล้ว","error");return}
+ state.reports=state.reports.filter(x=>x.id!==reportId);if(activeReportId===reportId){activeReportId=null;modal("reportDetailModal",false)}persist();showMessage("Report deleted","ลบรายงานเรียบร้อยแล้ว");
+}
+async function deleteComment(commentId){
+ const c=state.comments.find(x=>x.id===commentId);if(!c)return;
+ if(!canDeleteRecord(c)){showMessage("Delete not allowed","คุณลบได้เฉพาะความคิดเห็นของตัวเองเท่านั้น","error");return}
+ if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้","error");return}
+ if(!await askConfirm("Delete comment?","ต้องการลบความคิดเห็นนี้ถาวรหรือไม่?","Delete",true))return;
+ const {data,error}=await db.from("team_comments").delete().eq("id",commentId).select("id");
+ if(error||!data?.length){showMessage("Delete failed",error?.message||"ไม่มีสิทธิ์ลบรายการนี้ หรือข้อมูลถูกลบไปแล้ว","error");return}
+ state.comments=state.comments.filter(x=>x.id!==commentId);persist();showMessage("Comment deleted","ลบความคิดเห็นเรียบร้อยแล้ว");
+}
 async function saveShared(nextState=state){
  if(!requireAdmin())return false;if(!db){showMessage("Cloud not connected","ต้องเชื่อมต่อ Supabase และล็อกอินก่อนแก้ไขข้อมูลส่วนกลาง","error");return false}
  const payload={teams:nextState.teams,fields:nextState.fields,season:nextState.season};
@@ -302,11 +386,11 @@ async function loadSharedData(){
  else if(isAdmin){const init=await db.from("app_state").upsert({id:"main",payload:{teams:state.teams,fields:state.fields,season:state.season},updated_at:new Date().toISOString()});if(init.error)throw new Error("Initialize app_state: "+init.error.message)}
  const reports=await db.from("scouting_reports").select("*");if(reports.error)throw new Error("scouting_reports: "+reports.error.message);state.reports=reports.data||[];
  const comments=await db.from("team_comments").select("*");if(comments.error)throw new Error("team_comments: "+comments.error.message);state.comments=comments.data||[];
- localStorage.setItem(LOCAL_KEY,JSON.stringify(state));render();
+ localStorage.setItem(LOCAL_KEY,JSON.stringify(state));ensureUnreadBaselines();render();
  if(realtimeChannel)await db.removeChannel(realtimeChannel);
  realtimeChannel=db.channel("ftc-hub-live")
  .on("postgres_changes",{event:"*",schema:"public",table:"app_state"},p=>{if(p.new?.payload){const c=p.new.payload;state={...state,teams:Array.isArray(c.teams)?c.teams:state.teams,fields:Array.isArray(c.fields)?c.fields:state.fields,season:c.season||state.season};localStorage.setItem(LOCAL_KEY,JSON.stringify(state));render()}})
- .on("postgres_changes",{event:"*",schema:"public",table:"scouting_reports"},p=>{if(p.eventType==="DELETE")state.reports=state.reports.filter(x=>x.id!==p.old.id);else{const i=state.reports.findIndex(x=>x.id===p.new.id);if(i>=0)state.reports[i]=p.new;else state.reports.push(p.new)}localStorage.setItem(LOCAL_KEY,JSON.stringify(state));render()})
+ .on("postgres_changes",{event:"*",schema:"public",table:"scouting_reports"},p=>{if(p.eventType==="DELETE")state.reports=state.reports.filter(x=>x.id!==p.old.id);else{const i=state.reports.findIndex(x=>x.id===p.new.id);if(i>=0)state.reports[i]=p.new;else state.reports.push(p.new)}localStorage.setItem(LOCAL_KEY,JSON.stringify(state));ensureUnreadBaselines();render()})
  .on("postgres_changes",{event:"*",schema:"public",table:"team_comments"},p=>{if(p.eventType==="DELETE")state.comments=state.comments.filter(x=>x.id!==p.old.id);else{const i=state.comments.findIndex(x=>x.id===p.new.id);if(i>=0)state.comments[i]=p.new;else state.comments.push(p.new)}localStorage.setItem(LOCAL_KEY,JSON.stringify(state));render()})
  .subscribe(status=>{if(status==="SUBSCRIBED"){$("#liveLabel").textContent="LIVE";$("#connectionLabel").textContent="Connected · realtime"}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){$("#liveLabel").textContent="OFFLINE";$("#connectionLabel").textContent="Realtime error: "+status}});
 }
@@ -439,13 +523,15 @@ $("#messageClose").onclick=()=>modal("messageModal",false);$("#confirmCancel").o
 $$("[data-close]").forEach(b=>b.onclick=()=>modal(b.dataset.close,false));
 $$(".theme-swatch").forEach(b=>b.onclick=()=>applyTheme(b.dataset.color));applyTheme(localStorage.getItem(THEME_KEY)||"#b8f36b");applyMode(localStorage.getItem(MODE_KEY)||"dark");applyLanguage();
 $("#teamSearch").oninput=renderTeams;$("#overviewBtn").onclick=()=>showPage("overview");
+$("#reportSort").value=reportSort;$("#reportSort").onchange=e=>{reportSort=e.target.value;localStorage.setItem("ftc_report_sort",reportSort);renderReportList()};
+$("#reportDetailDelete").onclick=()=>{if(activeReportId)deleteReport(activeReportId)};
 $("#settingsBtn").onclick=()=>{if(!requireAdmin())return;showPage("settings");renderSettings()};
 $("#addTeamBtn").onclick=()=>{if(!requireAdmin())return;modal("teamModal")};
 $$(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$(".tab").forEach(x=>x.classList.toggle("active",x===b));renderTeam()});
 $("#saveReport").onclick=async()=>{
  if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้","error");return}
  if(!authUser){preserveDraft();openWelcome();$("#loginStatus").textContent="เลือก Guest หรือ Google ก่อนส่งรายงาน ระบบจะบันทึกสิทธิ์ของรายงานให้คุณ";return}
- const old=myReport();const next={id:old?.id||makeId(),team_number:selected,author:user||"Guest",owner_id:authUser.id,values:readValues(),updated_at:new Date().toISOString()};
+ const old=myReport();const now=new Date().toISOString();const next={id:old?.id||makeId(),team_number:selected,author:user||"Guest",owner_id:authUser.id,account_type:authUser.is_anonymous?"guest":"login",values:readValues(),created_at:old?.created_at||now,updated_at:now};
  const result=old?await db.from("scouting_reports").update(next).eq("id",old.id):await db.from("scouting_reports").insert(next);
  if(result.error){showMessage("Cloud save failed",result.error.message,"error");return}
  if(old){const i=state.reports.findIndex(r=>r.id===old.id);if(i>=0)state.reports[i]=next}else state.reports.push(next);persist();showMessage(old?"Report updated":"Report submitted",old?"อัปเดตรายงานของคุณแล้ว":"ส่งรายงานเรียบร้อยแล้ว คุณสามารถกลับมาแก้ไขรายงานนี้ได้ในบัญชีเดิม");
