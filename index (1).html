@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FTC Scouting Hub · v1.5.0</title>
+<meta name="application-version" content="1.5.0">
+<!-- Supabase JS is loaded asynchronously after UI controls are ready. -->
+<style>
+:root{--bg:#0b0e13;--panel:#121720;--panel2:#171f2b;--line:#263142;--text:#edf2f8;--muted:#8996a8;--accent:#b8f36b;--blue:#75b7ff;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 12px}button:hover{border-color:#71839d}button.primary{background:var(--accent);color:#11180b;border-color:var(--accent);font-weight:700}button.ghost{background:transparent}input,textarea,select{width:100%;background:#0d121a;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);outline:none}input:focus,textarea:focus,select:focus{border-color:var(--accent)}textarea{min-height:90px;resize:vertical}.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}.sidebar{border-right:1px solid var(--line);background:#0e131b;padding:20px 14px;display:flex;flex-direction:column;gap:15px}.brand{display:flex;gap:11px;align-items:center;padding:2px 8px 15px;border-bottom:1px solid var(--line)}.mark{width:37px;height:37px;border-radius:11px;background:var(--accent);color:#10170b;display:grid;place-items:center;font-weight:900;font-size:17px}.brand b{letter-spacing:.08em}.brand small,.muted{color:var(--muted)}.side-label{font-size:10px;letter-spacing:.15em;color:var(--muted);font-weight:800;padding:0 9px}.team-list{overflow:auto;max-height:calc(100vh - 330px);display:flex;flex-direction:column;gap:5px;scrollbar-width:none;-ms-overflow-style:none}.team-list::-webkit-scrollbar{display:none;width:0;height:0}.team-row{display:flex;align-items:center;gap:5px}.team-row .team{flex:1;min-width:0}.delete-team{flex:0 0 30px;width:30px;height:30px;padding:0;border-color:transparent;background:transparent;color:var(--muted);opacity:.65}.delete-team:hover{color:var(--red);border-color:#633b43;opacity:1}.team{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;background:transparent;border-color:transparent;padding:9px}.team.active{background:#1a2431;border-color:#314156}.team span:first-child{min-width:0}.team strong{display:block;font-size:13px}.team small{color:var(--muted);font-size:11px}.team .dot{width:6px;height:6px;background:var(--accent);border-radius:50%}.side-bottom{margin-top:auto;display:grid;gap:8px}.main{min-width:0;padding:25px clamp(16px,3vw,42px)}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}.eyebrow{font-size:10px;color:var(--accent);font-weight:800;letter-spacing:.18em}.top h1{font-size:25px;margin:4px 0 0}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.live{width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px #b8f36b}.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow:auto}.tab{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);white-space:nowrap}.tab.active{color:var(--accent);border-bottom:2px solid var(--accent)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:5px}.card{margin-bottom:14px}.card h2{font-size:15px;margin:0 0 14px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.section-head h2{margin:0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:grid;gap:6px}.field label{font-size:12px;color:#aab6c5}.field.full{grid-column:1/-1}.choice{display:flex;flex-wrap:wrap;gap:8px}.choice label{display:flex;align-items:center;gap:6px;background:#0d121a;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.choice input{width:auto;accent-color:var(--accent)}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.pill{border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:var(--muted);font-size:11px}.entry{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:9px;background:#0e141d}.entry-head{display:flex;justify-content:space-between;gap:10px}.entry p{margin:8px 0 0;white-space:pre-wrap}.diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.compare-item{background:#0e141d;border:1px solid var(--line);border-radius:9px;padding:12px}.compare-item h3{font-size:13px;margin:0 0 8px}.compare-item p{margin:4px 0;color:#c7d1de}.different{color:var(--red);font-size:11px}.same{color:var(--accent);font-size:11px}.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:18px;z-index:5}.modal.show{display:grid}.dialog{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px}.dialog h2{margin:0 0 15px}.dialog .field{margin:10px 0}.notice{padding:12px;border-radius:9px;background:#172231;color:#b9c9da;font-size:12px}.danger{color:var(--red)}.hidden{display:none!important}
+@media(max-width:800px){.app{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:12px}.brand{padding-bottom:10px}.team-list{max-height:150px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side-bottom{margin-top:0;grid-template-columns:1fr 1fr}.main{padding:18px 13px}.grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start}.top h1{font-size:21px}}
+
+/* Mobile-first refinements and in-app dialogs */
+.account-label{font-size:11px;color:var(--muted);padding:5px 8px;overflow-wrap:anywhere}
+.auth-role{color:var(--accent);font-weight:800}
+.team-row{min-width:0}
+button:disabled{opacity:.45;cursor:not-allowed}
+.modal{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.dialog{max-height:min(88dvh,760px);overflow:auto;box-shadow:0 24px 80px #0008}
+.login-dialog,.confirm-dialog{text-align:center;width:min(440px,100%)}
+.login-mark{margin:0 auto 14px;width:48px;height:48px}
+.google-wide{width:100%;min-height:48px;margin:8px 0}
+.confirm-symbol{width:42px;height:42px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#263142;color:var(--accent);font-size:21px;font-weight:900}
+.confirm-actions{justify-content:flex-end;margin-top:22px}
+.confirm-actions button{min-width:100px}
+.danger-button{background:var(--red)!important;border-color:var(--red)!important;color:#210d10!important}
+#loginSetupBtn{width:100%;margin-top:4px}
+@media(max-width:800px){
+ .app{display:flex;flex-direction:column;min-height:100dvh}
+ .sidebar{position:relative;gap:10px;padding:12px 12px 10px}
+ .brand{padding:0 4px 9px}
+ .side-bottom{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .side-bottom button{min-height:43px}
+ #accountLabel{grid-column:1/-1}
+ .team-list{display:flex;flex-direction:row;gap:7px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:2px 1px 7px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+ .team-row{flex:0 0 230px;scroll-snap-align:start}
+ .team-row .team{min-height:48px}
+ .delete-team{opacity:1;min-width:40px;min-height:40px}
+ .main{padding:16px 12px calc(20px + env(safe-area-inset-bottom))}
+ .top{position:relative;align-items:center;margin-bottom:18px}
+ .status{white-space:nowrap}
+ .tabs{position:sticky;top:0;z-index:3;background:var(--bg);padding-top:5px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stat{padding:12px}
+ .stat strong{font-size:20px}
+ .form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .field.full{grid-column:auto}
+ .field input,.field textarea,.field select,input,textarea,select{font-size:16px}
+ button{min-height:42px}
+ .section-head{align-items:flex-start;flex-wrap:wrap}
+ .card{padding:13px}
+ .diff{grid-template-columns:minmax(0,1fr)}
+ .entry-head{flex-wrap:wrap}
+ .modal{padding:12px;align-items:end}
+ .dialog{width:100%;max-height:88dvh;border-radius:18px 18px 12px 12px;padding:19px 16px calc(17px + env(safe-area-inset-bottom))}
+ .login-dialog,.confirm-dialog{width:100%}
+ .confirm-actions button{flex:1}
+}
+@media(max-width:390px){
+ .team-row{flex-basis:205px}
+ .brand b{font-size:13px}
+ .side-bottom button{font-size:13px;padding:8px 7px}
+ .top h1{font-size:19px}
+ .stat strong{font-size:18px}
+}
+
+
+/* Profile menu, first-visit welcome, and personal settings */
+.top{position:relative;z-index:4}
+.top-actions{display:flex;align-items:center;gap:10px}
+.profile-button{display:flex;align-items:center;gap:9px;padding:6px 10px 6px 6px;background:var(--panel);border-color:var(--line);border-radius:999px;max-width:220px}
+.profile-avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#11180b;font-weight:900;flex:0 0 auto}
+.profile-button-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.profile-menu{position:absolute;right:0;top:calc(100% + 9px);width:min(260px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:7px;box-shadow:0 18px 50px #0008;display:none;z-index:8}
+.profile-menu.show{display:grid;gap:4px}
+.profile-menu button{text-align:left;background:transparent;border-color:transparent;min-height:40px}
+.profile-menu button:hover{background:var(--panel2)}
+.profile-separator{height:1px;background:var(--line);margin:3px 0}
+.profile-dialog{width:min(560px,100%)}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.theme-swatches{display:flex;gap:8px;flex-wrap:wrap}
+.theme-swatch{width:34px;height:34px;border-radius:50%;padding:0;border:2px solid transparent}
+.theme-swatch.active{outline:2px solid var(--text);outline-offset:2px}
+.welcome-dialog{width:min(460px,100%);position:relative;text-align:center}
+.welcome-close{position:absolute;right:10px;top:10px;width:36px;height:36px;padding:0;border-radius:50%;font-size:20px;background:transparent}
+.welcome-dialog .field{text-align:left;margin:14px 0}
+.welcome-actions{display:grid;gap:9px;margin-top:14px}
+.view-only-note{font-size:11px;color:var(--muted);margin-top:11px}
+body.light{--bg:#f2f5f8;--panel:#ffffff;--panel2:#edf1f5;--line:#d7dee8;--text:#18212d;--muted:#647184}
+body.light .sidebar{background:#e9eef4}
+body.light input,body.light textarea,body.light select{background:#fff;color:var(--text)}
+body.light .team.active{background:#e3eaf2;border-color:#bac8d8}
+body.light .entry,body.light .compare-item{background:#f5f7fa}
+body.light .choice label{background:#fff}
+body.light .tabs{background:var(--bg)}
+body.light .notice{background:#e7eef7;color:#33465c}
+@media(max-width:800px){.top-actions{margin-left:auto}.profile-button{max-width:150px}.profile-menu{right:0}.settings-grid{grid-template-columns:1fr}.top{align-items:center}}
+
+/* Smooth, restrained motion */
+button,.team,.card,.stat,.entry,.compare-item,.profile-menu,.dialog{transition:transform .18s ease,opacity .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+button:not(:disabled):hover{transform:translateY(-1px)}
+button:not(:disabled):active{transform:translateY(0) scale(.985)}
+.card,.stat,.compare-item,.entry{animation:soft-rise .38s cubic-bezier(.2,.75,.25,1) both}
+.team-row{animation:soft-fade .28s ease both}
+.modal.show{animation:veil-in .18s ease both}
+.modal.show .dialog{animation:dialog-in .24s cubic-bezier(.2,.8,.2,1) both}
+.profile-menu.show{animation:menu-in .16s ease both}
+.live{animation:live-pulse 2.2s ease-in-out infinite}
+@keyframes soft-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes soft-fade{from{opacity:0}to{opacity:1}}
+@keyframes veil-in{from{opacity:0}to{opacity:1}}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes menu-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes live-pulse{0%,100%{box-shadow:0 0 0 0 #b8f36b22}50%{box-shadow:0 0 0 5px #b8f36b08}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Scouting report UX */
+.team-unread{display:inline-flex;align-items:center;gap:5px;margin-left:7px;padding:2px 7px;border-radius:999px;background:rgba(239,68,68,.14);color:#ff7272;font-size:10px;font-weight:800;line-height:1.5;white-space:nowrap}
+.team-unread::before{content:"";width:6px;height:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 9px rgba(239,68,68,.65)}
+.report-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.report-tools select{width:auto;min-width:170px;padding:7px 9px;font-size:12px}
+.report-card{display:grid;gap:9px;transition:transform .18s ease,border-color .18s ease}
+.report-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.report-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.report-account{font-size:10px}
+.report-open{justify-self:start;padding:5px 9px;font-size:12px}
+.report-action{padding:5px 9px;font-size:12px}
+.report-detail-content{max-height:min(58vh,560px);overflow:auto;padding-right:3px}
+.report-detail-field{padding:10px 0;border-bottom:1px solid var(--line)}
+.report-detail-field:last-child{border-bottom:0}
+.report-detail-field b{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+.report-detail-field p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.report-detail-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+button.danger-button{background:#7f1d1d;color:#fff;border-color:#991b1b}
+body.light .report-card{background:#f5f7fa}
+
+
+.version-tag{display:inline-flex;vertical-align:middle;margin-left:7px;padding:2px 7px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:9px;letter-spacing:.04em;font-weight:700}
+.activity-item{display:flex;align-items:center;gap:10px;padding:11px 10px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--panel2);cursor:pointer;text-align:left;width:100%;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.activity-item:hover{transform:translateY(-1px);border-color:var(--accent)}
+.activity-icon{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:grid;place-items:center;background:rgba(184,243,107,.12)}
+.activity-copy{flex:1;min-width:0}.activity-copy b{display:block;font-size:12px}.activity-copy small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.activity-time{color:var(--muted);font-size:10px;white-space:nowrap}
+.activity-new{width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 9px #ef444477;flex:0 0 7px}
+body.light .activity-item{background:#f5f7fa}
+
+</style></head><body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="mark">FTC</div><div><b>SCOUTING HUB</b><br><small>TEAM INTELLIGENCE</small></div></div>
+ <div class="row" style="justify-content:space-between"><span class="side-label">TEAMS</span><button id="addTeamBtn" class="primary">＋ Add</button></div>
+ <input id="teamSearch" placeholder="Search team number / name…">
+ <div id="teamList" class="team-list"></div>
+ <div class="side-bottom">
+  <div id="accountLabel" class="account-label">Browsing as Guest</div>
+  <button id="overviewBtn">▦ Overview</button>
+  <button id="settingsBtn" class="hidden">⚙ Admin Tools</button>
+ </div>
+ <small class="muted" id="connectionLabel">Starting local interface…</small><button id="retryConnectionBtn" class="ghost" type="button" style="font-size:11px;padding:5px 8px">↻ Retry connection</button>
+</aside>
+<main class="main">
+ <header class="top"><div><div class="eyebrow">FTC • TEAM SCOUTING <span class="version-tag" title="Build date: 19 Dec 2026">v1.5.0</span></div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><div class="status"><span class="live"></span><span id="liveLabel">CONNECTING</span></div><div style="position:relative"><button id="profileBtn" class="profile-button" aria-haspopup="true" aria-expanded="false"><span class="profile-avatar" id="profileAvatar">G</span><span class="profile-button-name" id="profileButtonName">Guest</span><span>⌄</span></button><div id="profileMenu" class="profile-menu"><button id="menuProfileBtn">👤 Profile</button><button id="menuWebsiteSettingsBtn">⚙ Website settings</button><div class="profile-separator"></div><button id="menuAdminBtn" class="hidden">🛠 Admin tools</button><button id="menuLoginBtn">↗ Sign in with Google</button><button id="menuLogoutBtn" class="hidden">Sign out</button></div></div></div></header>
+ <nav class="tabs"><button class="tab active" data-tab="scout">Scouting</button><button class="tab" data-tab="compare">Compare</button><button class="tab" data-tab="comments">Comments</button></nav>
+ <section id="overviewView">
+  <div class="grid"><div class="stat"><small>TEAMS</small><strong id="teamCount">25</strong></div><div class="stat"><small>SCOUTING REPORTS</small><strong id="reportCount">0</strong></div><div class="stat"><small>COMMENTS</small><strong id="commentCount">0</strong></div></div>
+  <div class="card"><div class="section-head"><h2>Team directory</h2><span class="pill">Season workspace</span></div><p class="muted">เลือกทีมจากแถบด้านซ้ายเพื่อเริ่มบันทึกข้อมูลของคุณ ข้อมูลของแต่ละคนจะถูกเก็บแยกจากกัน</p><div id="overviewTeams" class="diff"></div></div>
+  <div class="card"><div class="section-head"><h2>🔔 Recent activity</h2><span class="pill" id="overviewUnreadCount">0 new updates</span></div><p class="muted" style="margin-top:0">รายงานและความคิดเห็นล่าสุดจากทุกทีม กดรายการเพื่อเปิดดูรายละเอียด</p><div id="overviewActivity"></div></div>
+ </section>
+ <section id="teamView" class="hidden">
+  <div class="grid"><div class="stat"><small>TEAM NUMBER</small><strong id="teamNumber">—</strong></div><div class="stat"><small>REPORTS</small><strong id="teamReports">0</strong></div><div class="stat"><small>CONTRIBUTORS</small><strong id="teamContributors">0</strong></div></div>
+  <div id="scoutPane">
+   <div class="card"><div class="section-head"><h2>My scouting report</h2><span class="pill" id="scoutAuthor">Not signed in</span></div><div id="scoutFields" class="form-grid"></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="primary" id="saveReport">Save my report</button></div></div>
+   <div class="card"><div class="section-head"><h2>Scouting reports</h2><div class="report-tools"><label class="muted" for="reportSort" style="font-size:11px">Sort</label><select id="reportSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="login_first">Login → Guest</option><option value="guest_first">Guest → Login</option></select></div></div><div id="otherReports"></div></div>
+  </div>
+  <div id="comparePane" class="hidden"><div class="card"><div class="section-head"><h2>Compare scouting reports</h2><span class="pill">Differences highlighted</span></div><div id="compareContent"></div></div></div>
+  <div id="commentsPane" class="hidden"><div class="card"><h2>Team comments</h2><div class="field"><label>Write a comment</label><textarea id="commentInput" placeholder="Share a note about this team's robot or match…"></textarea></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="primary" id="postComment">Post comment</button></div><div id="teamComments"></div></div></div>
+ </section>
+ <section id="settingsView" class="hidden">
+  <div class="card"><div class="section-head"><h2>Shared scouting fields</h2><span class="pill">Admin only</span></div><p class="muted">เฉพาะบัญชีแอดมินเท่านั้นที่เพิ่ม แก้ไข หรือลบหัวข้อได้ การเปลี่ยนแปลงจะซิงก์ทุกเครื่อง หัวข้อที่ลบจะไม่ลบรายงานเก่าที่เคยบันทึกไว้</p><div id="fieldSettings"></div><div class="row" style="margin-top:14px"><button id="newFieldBtn" class="primary">＋ Add field</button><button id="resetFieldsBtn">Reset defaults</button></div></div>
+<div class="card"><h2>Season</h2><div class="field"><label>Current season name</label><input id="seasonName" value="FTC Season 2026–2027"></div><button id="saveSeason" class="primary" style="margin-top:10px">Save season name</button></div>
+  <div class="notice">Admin tools are available only to approved Google accounts.</div>
+ </section>
+</main></div>
+<div class="modal" id="teamModal"><div class="dialog"><h2>Add a team</h2><div class="field"><label>Team number</label><input id="newTeamNumber" placeholder="เช่น 12345"></div><div class="field"><label>Team name</label><input id="newTeamName" placeholder="Team name"></div><div class="row" style="justify-content:flex-end"><button data-close="teamModal">Cancel</button><button id="saveTeam" class="primary">Add team</button></div></div></div>
+<div class="modal" id="fieldModal"><div class="dialog"><h2 id="fieldModalTitle">Add scouting field</h2><div class="field"><label>Field label</label><input id="fieldLabel" placeholder="เช่น Auto performance"></div><div class="field"><label>Input type</label><select id="fieldType"><option value="text">Short text</option><option value="textarea">Long text</option><option value="select">Dropdown</option><option value="checkbox">Checkbox (Yes / No)</option><option value="number">Number</option></select></div><div class="field" id="optionsWrap"><label>Dropdown options (คั่นด้วย comma)</label><input id="fieldOptions" placeholder="Strong, OK, Weak"></div><div class="row" style="justify-content:flex-end"><button data-close="fieldModal">Cancel</button><button id="saveField" class="primary">Save field</button></div></div></div>
+<div class="modal" id="welcomeModal"><div class="dialog welcome-dialog">
+  <button type="button" id="welcomeClose" class="welcome-close" aria-label="Close">×</button>
+  <div class="mark login-mark">FTC</div><h2>Welcome to Scouting Hub</h2>
+  <p class="muted">เลือกวิธีเข้าใช้งานได้เลย หรือปิดหน้าต่างเพื่อเข้ามาดูข้อมูลก่อน</p>
+  <div class="field"><label>ชื่อที่ใช้แสดง (Guest)</label><input id="guestDisplayName" maxlength="40" placeholder="เช่น Pun / Team Scout"></div>
+  <div class="welcome-actions"><button id="continueGuestBtn" class="primary google-wide">Continue as Guest</button><button id="loginGateBtn" class="google-wide">↗ Continue with Google</button></div>
+  <p id="loginStatus" class="notice">Guest สามารถส่งและแก้ไขรายงานของตัวเองได้จากอุปกรณ์และเบราว์เซอร์เดิม</p>
+  <p class="view-only-note">กด × เพื่อดูข้อมูลแบบ Read-only ก่อน โดยยังไม่ต้องเข้าสู่ระบบ</p>
+ </div></div>
+<div class="modal" id="profileModal"><div class="dialog profile-dialog">
+  <div class="section-head"><h2>Profile & Website settings</h2><button type="button" data-close="profileModal" aria-label="Close">×</button></div>
+  <div class="card"><div class="section-head"><h2>Profile</h2><span class="pill" id="profileRole">Guest</span></div>
+   <div class="field"><label>Display name</label><input id="profileDisplayName" maxlength="40" placeholder="Your name"></div>
+   <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="saveProfileName" class="primary">Save profile</button></div>
+   <p class="muted" id="profileIdentityNote" style="font-size:12px;margin-bottom:0">Your identity is saved on this browser.</p>
+  </div>
+  <div class="card"><h2>Website settings</h2>
+   <div class="settings-grid"><div class="field"><label for="languageSelect">Language</label><select id="languageSelect"><option value="en">English</option><option value="th">ไทย</option></select></div><div class="field"><label for="appearanceSelect">Appearance</label><select id="appearanceSelect"><option value="dark">Dark</option><option value="light">Light</option></select></div></div>
+   <div class="field" style="margin-top:14px"><label>Accent color</label><div id="themeChoices" class="theme-swatches">
+    <button type="button" class="theme-swatch" data-color="#b8f36b" style="background:#b8f36b" aria-label="Lime"></button><button type="button" class="theme-swatch" data-color="#75b7ff" style="background:#75b7ff" aria-label="Blue"></button><button type="button" class="theme-swatch" data-color="#c4a1ff" style="background:#c4a1ff" aria-label="Purple"></button><button type="button" class="theme-swatch" data-color="#ff9fba" style="background:#ff9fba" aria-label="Pink"></button><button type="button" class="theme-swatch" data-color="#ffbd66" style="background:#ffbd66" aria-label="Orange"></button><button type="button" class="theme-swatch" data-color="#65dfc2" style="background:#65dfc2" aria-label="Mint"></button>
+   </div></div>
+  </div>
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap"><button id="profileLoginBtn" class="primary">↗ Sign in with Google</button><button id="profileLogoutBtn" class="danger hidden">Sign out</button><button data-close="profileModal">Done</button></div>
+ </div></div>
+<div class="modal" id="reportDetailModal"><div class="dialog report-detail-dialog"><div class="section-head"><div><h2 id="reportDetailTitle">Scouting report</h2><div class="muted" id="reportDetailMeta"></div></div><button type="button" data-close="reportDetailModal" aria-label="Close">×</button></div><div id="reportDetailContent" class="report-detail-content"></div><div class="report-detail-actions"><button id="reportDetailDelete" class="danger-button hidden" type="button">Delete report</button><button type="button" data-close="reportDetailModal">Close</button></div></div></div>
+<div class="modal" id="confirmModal"><div class="dialog confirm-dialog">
+  <div class="confirm-symbol" id="confirmSymbol">!</div><h2 id="confirmTitle">Confirm action</h2>
+  <p id="confirmMessage" class="muted"></p>
+  <div class="row confirm-actions"><button id="confirmCancel">Cancel</button><button id="confirmAccept" class="primary danger-button">Confirm</button></div>
+ </div></div>
+<div class="modal" id="messageModal"><div class="dialog confirm-dialog">
+  <div class="confirm-symbol" id="messageSymbol">i</div><h2 id="messageTitle">Notice</h2><p id="messageText" class="muted"></p>
+  <div class="row confirm-actions"><button id="messageClose" class="primary">OK</button></div>
+ </div></div>
+<script>
+const DEFAULT_SUPABASE_URL = "https://hmvxrinyzxuxmczookrx.supabase.co";
+// Supabase Publishable Key for this project (safe for browser use when RLS is enabled)
+const DEFAULT_SUPABASE_KEY = "sb_publishable_42ptCzqMKgX84Rn4xZ98TA_zJ1ktzNZ";
+const LOCAL_KEY = "ftc-scouting-hub-v1";
+const THEME_KEY = "ftc_scout_theme";
+const MODE_KEY = "ftc_scout_theme_mode";
+const LANG_KEY = "ftc_scout_language";
+const GUEST_NAME_KEY = "ftc_guest_display_name";
+const WELCOME_DISMISSED_KEY = "ftc_welcome_dismissed";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const makeId = () => crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random());
+const DEFAULT_FIELDS = [
+ {id:"matches",label:"Matches seen",type:"text"},
+ {id:"pros",label:"Pros",type:"textarea"},
+ {id:"cons",label:"Cons",type:"textarea"},
+ {id:"auto",label:"Auto",type:"textarea"},
+ {id:"overall",label:"Overall",type:"select",options:["Strong","OK","Weak"]},
+ {id:"camera",label:"Camera",type:"select",options:["Yes","No","Unknown"]},
+ {id:"shooter",label:"Shooter / Turret",type:"textarea"},
+ {id:"capacity",label:"Capacity / Game pieces",type:"textarea"}
+];
+const SEED_TEAMS = [{"team_number":"22641","team_name":"NEXER"},{"team_number":"22999","team_name":"KMUTNB Gears"},{"team_number":"24070","team_name":"TERBO FORGE"},{"team_number":"24324","team_name":"STRIVE"},{"team_number":"24808","team_name":"ABSOLUTES"},{"team_number":"24809","team_name":"MINERVA"},{"team_number":"28188","team_name":"ALPHACOSMOS"},{"team_number":"28189","team_name":"MEP-BETA"},{"team_number":"28191","team_name":"Gamma"},{"team_number":"32135","team_name":"ASBGV Robotics Team"},{"team_number":"32504","team_name":"Shift High"},{"team_number":"32606","team_name":"Retroxi"},{"team_number":"32713","team_name":"Khonfuzion"},{"team_number":"33158","team_name":"LSP Robotics"},{"team_number":"33165","team_name":"LSP Monkey Mouse"},{"team_number":"33634","team_name":"Zenith X"},{"team_number":"34243","team_name":"Factor X"},{"team_number":"36038","team_name":"DigDugDuck"},{"team_number":"36399","team_name":"Night Fury"},{"team_number":"37780","team_name":"LUMINEX GEN II"},{"team_number":"38655","team_name":"ZENITH-Y"},{"team_number":"38804","team_name":"Jimmy2077"},{"team_number":"39362","team_name":"DreamTeam"},{"team_number":"39385","team_name":"KKW-ROBOT TEAM"},{"team_number":"39394","team_name":"Exploding buffalo"}];
+function getCloudConfig(){return {url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}}
+function loadState(){try{return JSON.parse(localStorage.getItem(LOCAL_KEY))||{teams:SEED_TEAMS,fields:DEFAULT_FIELDS,reports:[],comments:[],season:"FTC Season 2026–2027"}}catch{return {teams:SEED_TEAMS,fields:DEFAULT_FIELDS,reports:[],comments:[],season:"FTC Season 2026–2027"}}}
+let db=null, state=loadState(), user=localStorage.getItem(GUEST_NAME_KEY)||"Guest", authUser=null, isAdmin=false, selected=null, tab="scout", editingField=null, authSubscription=null, realtimeChannel=null, confirmResolve=null, authTask=Promise.resolve();
+let currentLanguage=localStorage.getItem(LANG_KEY)==="th"?"th":"en";
+let reportSort=localStorage.getItem("ftc_report_sort")||"newest";
+let activeReportId=null;
+const SEEN_PREFIX="ftc_seen_teams_v2_";
+function modal(id,on=true){const el=$("#"+id);if(el)el.classList.toggle("show",on)}
+function applyTheme(color){
+ document.documentElement.style.setProperty("--accent",color);
+ try{localStorage.setItem(THEME_KEY,color)}catch(e){console.warn("Theme cannot be persisted in this browser",e)}
+ $$(".theme-swatch").forEach(b=>b.classList.toggle("active",b.dataset.color===color));
+}
+function applyMode(mode){
+ document.body.classList.toggle("light",mode==="light");
+ try{localStorage.setItem(MODE_KEY,mode)}catch(e){console.warn("Appearance cannot be persisted",e)}
+ const el=$("#appearanceSelect");if(el)el.value=mode;
+}
+function t(en,th){return currentLanguage==="th"?th:en}
+function applyLanguage(){
+ document.documentElement.lang=currentLanguage==="th"?"th":"en";
+ $("#overviewBtn").textContent=t("▦ Overview","▦ ภาพรวม");$("#settingsBtn").textContent=t("⚙ Admin Tools","⚙ เครื่องมือแอดมิน");
+ $("#menuProfileBtn").textContent=t("👤 Profile","👤 โปรไฟล์");$("#menuWebsiteSettingsBtn").textContent=t("⚙ Website settings","⚙ ตั้งค่าเว็บไซต์");$("#menuAdminBtn").textContent=t("🛠 Admin tools","🛠 เครื่องมือแอดมิน");$("#menuLoginBtn").textContent=t("↗ Sign in with Google","↗ เข้าสู่ระบบด้วย Google");
+ $("#teamSearch").placeholder=t("Search team number / name…","ค้นหาหมายเลขหรือชื่อทีม…");$(".side-label").textContent=t("TEAMS","รายชื่อทีม");$("#addTeamBtn").textContent=t("＋ Add","＋ เพิ่มทีม");
+ $(".tab[data-tab='scout']").textContent=t("Scouting","สำรวจทีม");$(".tab[data-tab='compare']").textContent=t("Compare","เปรียบเทียบ");$(".tab[data-tab='comments']").textContent=t("Comments","ความคิดเห็น");
+ const stats=$$("#overviewView .stat small");["TEAMS","SCOUTING REPORTS","COMMENTS"].forEach((v,i)=>{if(stats[i])stats[i].textContent=t(v,["จำนวนทีม","รายงาน Scouting","ความคิดเห็น"][i])});
+ const ovHeading=$("#overviewView .card h2");if(ovHeading)ovHeading.textContent=t("Team directory","รายชื่อทีม");
+ const ovP=$("#overviewView .card p");if(ovP)ovP.textContent=t("เลือกทีมจากแถบด้านซ้ายเพื่อเริ่มบันทึกข้อมูลของคุณ ข้อมูลของแต่ละคนจะถูกเก็บแยกจากกัน","เลือกทีมจากแถบด้านซ้ายเพื่อเริ่มบันทึกข้อมูล รายงานของแต่ละคนจะถูกแยกตามบัญชี");
+ const teamHeads=$$("#teamView .card h2");if(teamHeads[0])teamHeads[0].textContent=t("My scouting report","รายงาน Scouting ของฉัน");if(teamHeads[1])teamHeads[1].textContent=t("Other scouts' reports","รายงานของ Scout คนอื่น");if(teamHeads[2])teamHeads[2].textContent=t("Compare scouting reports","เปรียบเทียบรายงาน");if(teamHeads[3])teamHeads[3].textContent=t("Team comments","ความคิดเห็นทีม");
+ $("#saveReport").textContent=t("Save my report","บันทึกรายงานของฉัน");$("#postComment").textContent=t("Post comment","โพสต์ความคิดเห็น");
+ if($("#teamView").classList.contains("hidden")&&$("#settingsView").classList.contains("hidden"))$("#pageTitle").textContent=t("Overview","ภาพรวม");
+}
+function openWelcome(){const saved=localStorage.getItem(GUEST_NAME_KEY)||"";$("#guestDisplayName").value=saved;modal("welcomeModal",true)}
+function openProfile(){$("#profileDisplayName").value=user||"";$("#profileRole").textContent=isAdmin?"ADMIN":authUser?.is_anonymous?"GUEST":authUser?"GOOGLE SCOUT":"VISITOR";$("#profileIdentityNote").textContent=authUser?.is_anonymous?"Guest account is saved in this browser. Link Google to keep the same reports under a Google account.":authUser?"Signed in with Google.":"You are browsing publicly. Choose Guest or Google to submit a report.";$("#profileLoginBtn").textContent=authUser?.is_anonymous?"↗ Link Google account":"↗ Sign in with Google";$("#profileLoginBtn").classList.toggle("hidden",!!authUser&&!authUser.is_anonymous);$("#profileLogoutBtn").classList.toggle("hidden",!authUser||!!authUser.is_anonymous);$("#languageSelect").value=currentLanguage;$("#appearanceSelect").value=localStorage.getItem(MODE_KEY)||"dark";modal("profileModal",true)}
+function preserveDraft(){try{if(selected)sessionStorage.setItem("ftc_pending_report_draft",JSON.stringify({team:selected,values:readValues()}))}catch(e){console.warn("Could not preserve draft",e)}}
+function restoreDraft(){try{const raw=sessionStorage.getItem("ftc_pending_report_draft");if(!raw)return;const d=JSON.parse(raw);if(!d?.team||!state.teams.some(x=>x.team_number===d.team))return;openTeam(d.team);Object.entries(d.values||{}).forEach(([key,value])=>{const el=$$('[data-field]').find(x=>x.dataset.field===key);if(el){if(el.type==="checkbox")el.checked=!!value;else el.value=value??""}});sessionStorage.removeItem("ftc_pending_report_draft")}catch(e){console.warn("Could not restore draft",e)}}
+
+function showMessage(title,message,kind="info"){ $("#messageTitle").textContent=title;$("#messageText").textContent=message;$("#messageSymbol").textContent=kind==="error"?"!":"i";modal("messageModal",true); }
+function askConfirm(title,message,confirmText="Confirm",danger=true){
+  $("#confirmTitle").textContent=title;$("#confirmMessage").textContent=message;$("#confirmAccept").textContent=confirmText;$("#confirmAccept").classList.toggle("danger-button",danger);$("#confirmSymbol").textContent=danger?"!":"?";modal("confirmModal",true);
+  return new Promise(resolve=>{confirmResolve=resolve});
+}
+function closeConfirm(result){modal("confirmModal",false);if(confirmResolve){confirmResolve(result);confirmResolve=null}}
+function requireAdmin(){if(!authUser){openWelcome();return false}if(!isAdmin){showMessage("Admin access required","รายการนี้อนุญาตเฉพาะบัญชี Google ที่ถูกเพิ่มไว้ในรายชื่อแอดมินของ Supabase เท่านั้น","error");return false}return true}
+function refreshAuthUI(){
+ const signed=!!authUser, anonymous=!!authUser?.is_anonymous, label=user||"Guest";
+ $("#settingsBtn").classList.toggle("hidden",!isAdmin);$("#menuAdminBtn").classList.toggle("hidden",!isAdmin);$("#addTeamBtn").classList.toggle("hidden",!isAdmin);
+ $("#menuLoginBtn").classList.toggle("hidden",signed&&!anonymous);$("#menuLogoutBtn").classList.toggle("hidden",!signed||anonymous);
+ $("#accountLabel").innerHTML=signed?`${esc(label)} · <span class="auth-role">${isAdmin?"ADMIN":anonymous?"GUEST":"SCOUT"}</span>`:`Public visitor · <span class="auth-role">READ ONLY</span>`;
+ $("#profileButtonName").textContent=label;$("#profileAvatar").textContent=(label.trim()[0]||"G").toUpperCase();
+}
+function seenKey(){return SEEN_PREFIX+(authUser?.id||"visitor")}
+function readSeenMap(){try{return JSON.parse(localStorage.getItem(seenKey())||"{}")||{}}catch{return {}}}
+function writeSeenMap(map){try{localStorage.setItem(seenKey(),JSON.stringify(map))}catch(e){console.warn("Unread markers unavailable",e)}}
+function reportTime(r){const v=r.updated_at||r.created_at;const n=v?new Date(v).getTime():0;return Number.isFinite(n)?n:0}
+function ensureUnreadBaselines(){
+ const map=readSeenMap();let changed=false;
+ for(const team of state.teams){
+  if(map[team.team_number]===undefined){
+   const activity=[...state.reports,...state.comments].filter(x=>x.team_number===team.team_number);
+   const latest=activity.reduce((m,x)=>Math.max(m,reportTime(x)),0);
+   map[team.team_number]=latest||Date.now();changed=true;
+  }
+ }
+ if(changed)writeSeenMap(map);
+}
+function unreadCount(teamNumber){
+ const map=readSeenMap();const last=Number(map[teamNumber]||0);
+ // Count both new scouting reports and new team comments from other contributors.
+ return [...state.reports,...state.comments].filter(x=>x.team_number===teamNumber&&x.owner_id!==authUser?.id&&reportTime(x)>last).length;
+}
+function markTeamSeen(teamNumber){const map=readSeenMap();map[teamNumber]=Date.now();writeSeenMap(map)}
+function reportKind(r){return r.account_type==="login"?"login":r.account_type==="guest"?"guest":"unknown"}
+function reportKindLabel(r){const kind=reportKind(r);return kind==="login"?"Google Login":kind==="guest"?"Guest":"Legacy / unknown"}
+function canDeleteRecord(record){return !!authUser&&!!record&&(isAdmin||record.owner_id===authUser.id)}
+function sortedReports(reports){const arr=reports.slice();if(reportSort==="oldest")return arr.sort((a,b)=>reportTime(a)-reportTime(b)||String(a.id).localeCompare(String(b.id)));if(reportSort==="login_first"||reportSort==="guest_first"){const rank=kind=>reportSort==="login_first"?({login:0,guest:1,unknown:2}[kind]):({guest:0,login:1,unknown:2}[kind]);return arr.sort((a,b)=>rank(reportKind(a))-rank(reportKind(b))||reportTime(b)-reportTime(a)||String(a.id).localeCompare(String(b.id)))}return arr.sort((a,b)=>reportTime(b)-reportTime(a)||String(a.id).localeCompare(String(b.id)))}
+function render(){renderTeams();$("#teamCount").textContent=state.teams.length;$("#reportCount").textContent=state.reports.length;$("#commentCount").textContent=state.comments.length;$("#seasonName").value=state.season||"";renderOverview();if(selected)renderTeam();if(!$("#settingsView").classList.contains("hidden"))renderSettings();refreshAuthUI()}
+function persist(){localStorage.setItem(LOCAL_KEY,JSON.stringify(state));render()}
+function renderTeams(){
+ ensureUnreadBaselines();
+ const q=$("#teamSearch").value.toLowerCase();
+ $("#teamList").innerHTML=state.teams.filter(t=>(t.team_number+" "+t.team_name).toLowerCase().includes(q)).map(t=>{const count=unreadCount(t.team_number);return `<div class="team-row"><button class="team ${selected===t.team_number?"active":""}" data-team="${esc(t.team_number)}"><span><strong>${esc(t.team_name)}</strong><small>#${esc(t.team_number)}</small></span><span>${count?`<span class="team-unread" title="${count} new updates">${count}</span>`:'<span class="dot"></span>'}</span></button>${isAdmin?`<button class="delete-team" data-delete-team="${esc(t.team_number)}" title="Delete team" aria-label="Delete ${esc(t.team_name)}">✕</button>`:""}</div>`}).join("");
+ $$('[data-team]').forEach(b=>b.onclick=()=>openTeam(b.dataset.team));
+ $$('[data-delete-team]').forEach(b=>b.onclick=()=>deleteTeam(b.dataset.deleteTeam));
+}
+
+function renderOverview(){
+ $("#overviewTeams").innerHTML=state.teams.slice(0,12).map(t=>`<div class="compare-item"><b>${esc(t.team_name)}</b><p class="muted">#${esc(t.team_number)}</p><button data-open="${esc(t.team_number)}">Open team →</button></div>`).join("")||'<div class="empty">No teams yet</div>';
+ $$('[data-open]').forEach(b=>b.onclick=()=>openTeam(b.dataset.open));
+ const activity=[
+  ...state.reports.map(r=>({kind:"report",id:r.id,team:r.team_number,author:r.author||"Scout",time:reportTime(r),owner:r.owner_id,text:"New scouting report",record:r})),
+  ...state.comments.map(c=>({kind:"comment",id:c.id,team:c.team_number,author:c.author||"Scout",time:reportTime(c),owner:c.owner_id,text:c.body||"New team comment",record:c}))
+ ].sort((a,b)=>b.time-a.time).slice(0,10);
+ const unreadTotal=state.teams.reduce((sum,t)=>sum+unreadCount(t.team_number),0);
+ $("#overviewUnreadCount").textContent=`${unreadTotal} new update${unreadTotal===1?"":"s"}`;
+ $("#overviewActivity").innerHTML=activity.map(a=>{const team=state.teams.find(t=>t.team_number===a.team);const isNew=a.owner!==authUser?.id&&a.time>Number(readSeenMap()[a.team]||0);const preview=a.kind==="comment"?a.text:"Tap to view report details";return `<button class="activity-item" type="button" data-activity-kind="${a.kind}" data-activity-id="${esc(a.id)}" data-activity-team="${esc(a.team)}"><span class="activity-icon">${a.kind==="report"?"📋":"💬"}</span><span class="activity-copy"><b>${esc(team?.team_name||"Team "+a.team)} · #${esc(a.team)} · ${esc(a.author)}</b><small>${esc(preview)}</small></span><span class="activity-time">${a.time?new Date(a.time).toLocaleString():""}</span>${isNew?'<span class="activity-new" title="Unread"></span>':""}</button>`}).join("")||'<div class="empty">ยังไม่มีรายงานหรือความคิดเห็น</div>';
+ $$('[data-activity-kind]').forEach(b=>b.onclick=()=>{const team=b.dataset.activityTeam;openTeam(team);if(b.dataset.activityKind==="report"){openReportDetail(b.dataset.activityId)}else{tab="comments";$$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==="comments"));renderTeam()}});
+}
+function showPage(page){["overview","team","settings"].forEach(p=>$("#"+p+"View").classList.toggle("hidden",page!==p));$("#pageTitle").textContent=page==="overview"?t("Overview","ภาพรวม"):page==="settings"?t("Admin Tools","เครื่องมือแอดมิน"):(state.teams.find(t=>t.team_number===selected)?.team_name||t("Team","ทีม"))}
+function openTeam(n){selected=n;markTeamSeen(n);tab="scout";showPage("team");$$(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));render()}
+function myReport(){return state.reports.find(r=>r.team_number===selected&&authUser&&r.owner_id===authUser.id)}
+function fieldInput(f,v){if(f.type==="textarea")return `<textarea data-field="${esc(f.id)}">${esc(v)}</textarea>`;if(f.type==="select")return `<select data-field="${esc(f.id)}"><option value="">Select…</option>${(f.options||[]).map(o=>`<option value="${esc(o)}" ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;if(f.type==="checkbox")return `<div class="choice"><label><input data-field="${esc(f.id)}" type="checkbox" ${v===true?"checked":""}> Yes</label></div>`;return `<input data-field="${esc(f.id)}" type="${f.type==="number"?"number":"text"}" value="${esc(v)}">`}
+function renderTeam(){
+ const t=state.teams.find(t=>t.team_number===selected);if(!t)return;
+ $("#pageTitle").textContent=t.team_name;$("#teamNumber").textContent="#"+t.team_number;$("#scoutAuthor").textContent=user+(authUser?.is_anonymous?" · Guest":authUser?" · Google":" · Read only");
+ const reports=state.reports.filter(r=>r.team_number===selected);$("#teamReports").textContent=reports.length;$("#teamContributors").textContent=new Set(reports.map(r=>r.author)).size;
+ const mine=myReport();$("#scoutFields").innerHTML=state.fields.map(f=>{const v=(mine?.values||{})[f.id]??"";return `<div class="field ${f.type==="textarea"?"full":""}"><label>${esc(f.label)}</label>${fieldInput(f,v)}</div>`}).join("");
+ renderReportList();renderCompare();renderComments();$("#scoutPane").classList.toggle("hidden",tab!=="scout");$("#comparePane").classList.toggle("hidden",tab!=="compare");$("#commentsPane").classList.toggle("hidden",tab!=="comments");applyLanguage();
+}
+function renderReportList(){
+ if(!selected)return;
+ const reports=sortedReports(state.reports.filter(r=>r.team_number===selected));
+ $("#otherReports").innerHTML=reports.map(r=>{const date=reportTime(r)?new Date(reportTime(r)).toLocaleString():"Date unavailable";const mine=canDeleteRecord(r);const kind=reportKindLabel(r);return `<article class="entry report-card"><div class="entry-head"><b>${esc(r.author||"Unknown scout")}</b><span class="pill">${esc(date)}</span></div><div class="report-meta"><span class="pill report-account">${esc(kind)}</span>${r.owner_id===authUser?.id?'<span class="pill">Your report</span>':""}</div><button class="ghost report-open" type="button" data-report-view="${esc(r.id)}">View report details ↗</button>${mine?`<div class="row" style="justify-content:flex-end"><button class="danger-button report-action" type="button" data-delete-report="${esc(r.id)}">Delete</button></div>`:""}</article>`}).join("")||'<div class="empty">ยังไม่มีรายงานในทีมนี้</div>';
+ $$('[data-report-view]').forEach(b=>b.onclick=()=>openReportDetail(b.dataset.reportView));
+ $$('[data-delete-report]').forEach(b=>b.onclick=()=>deleteReport(b.dataset.deleteReport));
+}
+function openReportDetail(reportId){
+ const r=state.reports.find(x=>x.id===reportId);if(!r)return;activeReportId=reportId;
+ $("#reportDetailTitle").textContent=(r.author||"Scout")+" · Scouting report";
+ $("#reportDetailMeta").textContent=`${reportKindLabel(r)} · ${reportTime(r)?new Date(reportTime(r)).toLocaleString():"Date unavailable"} · Team #${r.team_number}`;
+ $("#reportDetailContent").innerHTML=state.fields.map(f=>{const v=r.values?.[f.id];if(v===undefined||v===null||v==="")return "";const value=Array.isArray(v)?v.join(", "):v===true?"Yes":v===false?"No":String(v);return `<div class="report-detail-field"><b>${esc(f.label)}</b><p>${esc(value)}</p></div>`}).join("")||'<div class="empty">No values in this report</div>';
+ $("#reportDetailDelete").classList.toggle("hidden",!canDeleteRecord(r));modal("reportDetailModal",true);
+}
+
+function readValues(){const values={};$$('[data-field]').forEach(el=>values[el.dataset.field]=el.type==="checkbox"?el.checked:el.value);return values}
+function renderCompare(){const rs=state.reports.filter(r=>r.team_number===selected);if(!rs.length){$("#compareContent").innerHTML='<div class="empty">ยังไม่มีข้อมูลให้เปรียบเทียบ</div>';return}const html=state.fields.map(f=>{const vals=rs.map(r=>({name:r.author,value:r.values?.[f.id]??"—"}));const distinct=new Set(vals.map(v=>JSON.stringify(v.value))).size;return `<div class="compare-item"><h3>${esc(f.label)} ${distinct>1?'<span class="different">• DIFFERENT</span>':'<span class="same">• MATCH</span>'}</h3>${vals.map(v=>`<p><b>${esc(v.name)}:</b> ${esc(v.value===true?"Yes":v.value===false?"No":v.value)}</p>`).join("")}</div>`}).join("");$("#compareContent").innerHTML=`<div class="muted" style="margin-bottom:12px">${rs.length} reports · ${new Set(rs.map(r=>r.author)).size} scouts</div><div class="diff">${html}</div>`}
+function renderComments(){const cs=state.comments.filter(c=>c.team_number===selected).slice().sort((a,b)=>(new Date(b.created_at||0))-(new Date(a.created_at||0)));$("#teamComments").innerHTML=cs.map(c=>`<div class="entry"><div class="entry-head"><b>${esc(c.author)}</b><span class="pill">${c.created_at?new Date(c.created_at).toLocaleString():""}</span></div><p>${esc(c.body)}</p>${canDeleteRecord(c)?`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="danger-button report-action" data-delete-comment="${esc(c.id)}" type="button">Delete</button></div>`:""}</div>`).join("")||'<div class="empty">ยังไม่มีความคิดเห็น</div>';$$('[data-delete-comment]').forEach(b=>b.onclick=()=>deleteComment(b.dataset.deleteComment))}
+function renderSettings(){if(!isAdmin)return;$("#fieldSettings").innerHTML=state.fields.map(f=>`<div class="entry row"><div style="flex:1;min-width:0"><b>${esc(f.label)}</b><div class="muted">${esc(f.type)}${f.options?.length?" · "+esc(f.options.join(", ")):""}</div></div><button data-edit="${esc(f.id)}">Edit</button><button class="danger" data-del="${esc(f.id)}">Delete</button></div>`).join("");$$('[data-edit]').forEach(b=>b.onclick=()=>editField(b.dataset.edit));$$('[data-del]').forEach(b=>b.onclick=async()=>{if(!requireAdmin())return;if(await askConfirm("Delete scouting field?","ลบหัวข้อนี้ออกจากแบบฟอร์มส่วนกลางหรือไม่? ข้อมูลรายงานเก่าจะยังคงอยู่","Delete")){const next={...state,fields:state.fields.filter(f=>f.id!==b.dataset.del)};await saveShared(next)}})}
+async function deleteReport(reportId){
+ const r=state.reports.find(x=>x.id===reportId);if(!r)return;
+ if(!canDeleteRecord(r)){showMessage("Delete not allowed","คุณลบได้เฉพาะรายงานของตัวเองเท่านั้น","error");return}
+ if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้","error");return}
+ if(!await askConfirm("Delete scouting report?","ต้องการลบรายงานนี้ถาวรหรือไม่?","Delete",true))return;
+ const {data,error}=await db.from("scouting_reports").delete().eq("id",reportId).select("id");
+ if(error||!data?.length){showMessage("Delete failed",error?.message||"ไม่มีสิทธิ์ลบรายการนี้ หรือข้อมูลถูกลบไปแล้ว","error");return}
+ state.reports=state.reports.filter(x=>x.id!==reportId);if(activeReportId===reportId){activeReportId=null;modal("reportDetailModal",false)}persist();showMessage("Report deleted","ลบรายงานเรียบร้อยแล้ว");
+}
+async function deleteComment(commentId){
+ const c=state.comments.find(x=>x.id===commentId);if(!c)return;
+ if(!canDeleteRecord(c)){showMessage("Delete not allowed","คุณลบได้เฉพาะความคิดเห็นของตัวเองเท่านั้น","error");return}
+ if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้","error");return}
+ if(!await askConfirm("Delete comment?","ต้องการลบความคิดเห็นนี้ถาวรหรือไม่?","Delete",true))return;
+ const {data,error}=await db.from("team_comments").delete().eq("id",commentId).select("id");
+ if(error||!data?.length){showMessage("Delete failed",error?.message||"ไม่มีสิทธิ์ลบรายการนี้ หรือข้อมูลถูกลบไปแล้ว","error");return}
+ state.comments=state.comments.filter(x=>x.id!==commentId);persist();showMessage("Comment deleted","ลบความคิดเห็นเรียบร้อยแล้ว");
+}
+async function saveShared(nextState=state){
+ if(!requireAdmin())return false;if(!db){showMessage("Cloud not connected","ต้องเชื่อมต่อ Supabase และล็อกอินก่อนแก้ไขข้อมูลส่วนกลาง","error");return false}
+ const payload={teams:nextState.teams,fields:nextState.fields,season:nextState.season};
+ const {error}=await db.from("app_state").upsert({id:"main",payload,updated_at:new Date().toISOString()});
+ if(error){showMessage("Save failed",error.message,"error");return false}
+ state=nextState;persist();return true;
+}
+async function deleteTeam(teamNumber){
+ if(!requireAdmin())return;const team=state.teams.find(t=>t.team_number===teamNumber);if(!team)return;
+ const ok=await askConfirm("Delete team?",`ต้องการลบ ${team.team_name} (#${team.team_number}) หรือไม่? รายงานและความคิดเห็นทั้งหมดของทีมนี้จะถูกลบถาวร`,"Delete team",true);if(!ok)return;
+ const {error}=await db.rpc("admin_delete_team",{p_team_number:teamNumber});
+ if(error){showMessage("Delete failed",error.message+" · ตรวจว่าได้รัน SQL เวอร์ชัน Admin แล้ว","error");return}
+ state={...state,teams:state.teams.filter(t=>t.team_number!==teamNumber),reports:state.reports.filter(r=>r.team_number!==teamNumber),comments:state.comments.filter(c=>c.team_number!==teamNumber)};
+ if(selected===teamNumber){selected=null;showPage("overview")}persist();showMessage("Team deleted",`${team.team_name} และข้อมูลของทีมถูกลบแล้ว`);
+}
+async function loadSharedData(){
+ const stateResult=await db.from("app_state").select("id,payload").eq("id","main").maybeSingle();
+ if(stateResult.error)throw new Error("app_state: "+stateResult.error.message);
+ if(stateResult.data?.payload){const cloud=stateResult.data.payload;state={...state,teams:Array.isArray(cloud.teams)?cloud.teams:state.teams,fields:Array.isArray(cloud.fields)?cloud.fields:state.fields,season:cloud.season||state.season}}
+ else if(isAdmin){const init=await db.from("app_state").upsert({id:"main",payload:{teams:state.teams,fields:state.fields,season:state.season},updated_at:new Date().toISOString()});if(init.error)throw new Error("Initialize app_state: "+init.error.message)}
+ const reports=await db.from("scouting_reports").select("*");if(reports.error)throw new Error("scouting_reports: "+reports.error.message);state.reports=reports.data||[];
+ const comments=await db.from("team_comments").select("*");if(comments.error)throw new Error("team_comments: "+comments.error.message);state.comments=comments.data||[];
+ localStorage.setItem(LOCAL_KEY,JSON.stringify(state));ensureUnreadBaselines();render();
+ if(realtimeChannel)await db.removeChannel(realtimeChannel);
+ realtimeChannel=db.channel("ftc-hub-live")
+ .on("postgres_changes",{event:"*",schema:"public",table:"app_state"},p=>{if(p.new?.payload){const c=p.new.payload;state={...state,teams:Array.isArray(c.teams)?c.teams:state.teams,fields:Array.isArray(c.fields)?c.fields:state.fields,season:c.season||state.season};localStorage.setItem(LOCAL_KEY,JSON.stringify(state));render()}})
+ .on("postgres_changes",{event:"*",schema:"public",table:"scouting_reports"},p=>{if(p.eventType==="DELETE")state.reports=state.reports.filter(x=>x.id!==p.old.id);else{const i=state.reports.findIndex(x=>x.id===p.new.id);if(i>=0)state.reports[i]=p.new;else state.reports.push(p.new)}localStorage.setItem(LOCAL_KEY,JSON.stringify(state));ensureUnreadBaselines();render()})
+ .on("postgres_changes",{event:"*",schema:"public",table:"team_comments"},p=>{if(p.eventType==="DELETE")state.comments=state.comments.filter(x=>x.id!==p.old.id);else{const i=state.comments.findIndex(x=>x.id===p.new.id);if(i>=0)state.comments[i]=p.new;else state.comments.push(p.new)}localStorage.setItem(LOCAL_KEY,JSON.stringify(state));render()})
+ .subscribe(status=>{if(status==="SUBSCRIBED"){$("#liveLabel").textContent="LIVE";$("#connectionLabel").textContent="Connected · realtime"}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){$("#liveLabel").textContent="OFFLINE";$("#connectionLabel").textContent="Realtime error: "+status}});
+}
+async function handleAuthSession(session){
+ authUser=session?.user||null;isAdmin=false;
+ if(!authUser){user=localStorage.getItem(GUEST_NAME_KEY)||"Guest";refreshAuthUI();if(db){try{await loadSharedData()}catch(e){console.error(e);$("#connectionLabel").textContent="Public data load failed: "+e.message}}return}
+ if(authUser.is_anonymous){user=localStorage.getItem(GUEST_NAME_KEY)||"Guest";}
+ else{const meta=authUser.user_metadata||{};user=localStorage.getItem(GUEST_NAME_KEY)||meta.full_name||meta.name||authUser.email||"Scout";}
+ try{
+  const adminResult=await withTimeout(db.rpc("is_ftc_admin"),8000,"Checking administrator access");
+  if(adminResult.error){isAdmin=false;console.warn("Admin role lookup failed",adminResult.error)}else isAdmin=adminResult.data===true;
+ }catch(adminError){isAdmin=false;console.warn("Admin role lookup unavailable",adminError)}
+ refreshAuthUI();$("#liveLabel").textContent="SYNC";$("#connectionLabel").textContent=isAdmin?"Signed in · Admin":authUser.is_anonymous?"Guest session · Own reports":"Signed in · Scout";
+ try{await withTimeout(loadSharedData(),12000,"Loading shared scouting data")}
+ catch(e){$("#liveLabel").textContent="OFFLINE";$("#connectionLabel").textContent="Account ready · data offline: "+e.message;console.warn("Shared data unavailable",e)}
+ render();restoreDraft();
+}
+let supabaseSdkPromise=null;
+function withTimeout(promise,ms,label){
+ let timer;
+ return Promise.race([
+  Promise.resolve(promise),
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" (timeout)")),ms)})
+ ]).finally(()=>clearTimeout(timer));
+}
+function loadSupabaseSdk(){
+ if(window.supabase?.createClient)return Promise.resolve(true);
+ if(supabaseSdkPromise)return supabaseSdkPromise;
+ supabaseSdkPromise=(async()=>{
+  const sources=[
+   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+   "https://unpkg.com/@supabase/supabase-js@2"
+  ];
+  for(const src of sources){
+   const ok=await new Promise(resolve=>{
+    const script=document.createElement("script");let done=false;
+    const finish=value=>{if(done)return;done=true;clearTimeout(timer);script.onload=null;script.onerror=null;if(!value)script.remove();resolve(value)};
+    const timer=setTimeout(()=>finish(false),4500);
+    script.src=src;script.async=true;script.crossOrigin="anonymous";
+    script.onload=()=>finish(!!window.supabase?.createClient);
+    script.onerror=()=>finish(false);
+    document.head.appendChild(script);
+   });
+   if(ok)return true;
+  }
+  return false;
+ })();
+ return supabaseSdkPromise;
+}
+async function connect(){
+ const cfg=getCloudConfig();
+ $("#liveLabel").textContent="CONNECTING";$("#connectionLabel").textContent="Loading secure database library…";
+ try{
+  const sdkReady=await withTimeout(loadSupabaseSdk(),10500,"Supabase library did not load");
+  if(!sdkReady)throw new Error("โหลด Supabase JS ไม่สำเร็จ แต่หน้าเว็บยังใช้เมนูและตั้งค่าธีมแบบ Local ได้ ตรวจอินเทอร์เน็ตหรือ CDN แล้วกด Retry");
+  db=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  $("#liveLabel").textContent="CONNECTING";$("#connectionLabel").textContent="Connecting to Supabase…";
+  if(authSubscription)authSubscription.unsubscribe();
+  const {data:{subscription}}=db.auth.onAuthStateChange((event,session)=>{if(event!=="INITIAL_SESSION"){authTask=authTask.then(()=>handleAuthSession(session)).catch(e=>console.error(e))}});
+  authSubscription=subscription;
+  let {data:{session},error}=await withTimeout(db.auth.getSession(),10000,"Supabase auth check");if(error)throw error;
+  if(session?.user?.is_anonymous && session.user.identities?.some(identity=>identity.provider==="google")){
+   const refreshed=await db.auth.refreshSession();if(!refreshed.error)session=refreshed.data.session||session;
+  }
+  if(session){modal("welcomeModal",false);await withTimeout(handleAuthSession(session),15000,"Loading account data");sessionStorage.setItem(WELCOME_DISMISSED_KEY,"1");}
+  else{
+   authUser=null;isAdmin=false;user=localStorage.getItem(GUEST_NAME_KEY)||"Guest";refreshAuthUI();
+   try{await withTimeout(loadSharedData(),12000,"Loading shared scouting data");}
+   catch(dataError){console.warn("Shared data unavailable; showing local cached data",dataError);$("#liveLabel").textContent="OFFLINE";$("#connectionLabel").textContent="Offline · showing cached teams. "+(dataError?.message||String(dataError));render();}
+   if(!sessionStorage.getItem(WELCOME_DISMISSED_KEY))openWelcome();
+  }
+  return true;
+ }catch(e){
+  $("#liveLabel").textContent="OFFLINE";
+  $("#connectionLabel").textContent="Offline · "+(e?.message||String(e));
+  $("#loginStatus").textContent="เชื่อมต่อฐานข้อมูลไม่สำเร็จ: "+(e?.message||String(e))+" คุณยังเปิดเมนูโปรไฟล์และเปลี่ยนธีมได้ กด Retry connection เมื่อต้องการลองใหม่";
+  if(!db)console.warn("Supabase is currently unavailable",e);
+  render();
+  return false;
+ }
+}
+async function startGuestSession(){
+ if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้ กรุณาลองใหม่ภายหลัง","error");return false}
+ const display=$("#guestDisplayName")?.value.trim()||"Guest";
+ localStorage.setItem(GUEST_NAME_KEY,display);sessionStorage.setItem(WELCOME_DISMISSED_KEY,"1");user=display;
+ try{
+  const {data,error}=await db.auth.signInAnonymously({options:{data:{display_name:display}}});
+  if(error)throw error;
+  authUser=data.user;isAdmin=false;refreshAuthUI();modal("welcomeModal",false);await handleAuthSession(data.session);return true;
+ }catch(e){$("#loginStatus").textContent="Guest sign-in failed: "+e.message+" (ตรวจว่าเปิด Anonymous Sign-Ins ใน Supabase แล้ว)";showMessage("Guest sign-in failed",e.message+" · เปิด Anonymous Sign-Ins ใน Supabase Authentication ก่อน","error");return false}
+}
+async function signInGoogle(){
+ if(location.protocol==="file:"){
+  openWelcome();
+  $("#loginStatus").textContent="Google Login ใช้ไม่ได้เมื่อเปิดไฟล์ตรง ๆ ต้องเปิดผ่าน GitHub Pages (HTTPS) หรือ localhost";
+  return;
+ }
+ if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้ กรุณาลองใหม่ภายหลัง","error");return;}
+ const buttons=[$("#loginGateBtn"),$("#menuLoginBtn"),$("#profileLoginBtn")];
+ buttons.forEach(b=>{if(b){b.disabled=true;b.textContent="กำลังเปิด Google…"}});
+ $("#loginStatus").textContent="กำลังเชื่อมต่อ Google Login…";
+ try{
+  const redirectTo=window.location.origin+window.location.pathname;
+  // Linking Google preserves the anonymous user's UUID, so their Guest reports remain editable.
+  const result=authUser?.is_anonymous&&db.auth.linkIdentity
+    ? await db.auth.linkIdentity({provider:"google",options:{redirectTo,queryParams:{prompt:"select_account"}}})
+    : await db.auth.signInWithOAuth({provider:"google",options:{redirectTo,queryParams:{prompt:"select_account"}}});
+  if(result.error)throw result.error;
+ }catch(error){
+  $("#loginStatus").textContent="Google Login error: "+(error?.message||String(error));
+  showMessage("Google Login failed",error?.message||String(error),"error");
+  buttons.forEach(b=>{if(b)b.disabled=false});
+ }
+}
+$("#loginGateBtn").onclick=signInGoogle;$("#continueGuestBtn").onclick=startGuestSession;
+$("#retryConnectionBtn").onclick=async()=>{if(!window.supabase?.createClient)supabaseSdkPromise=null;await connect()};
+$("#welcomeClose").onclick=()=>{sessionStorage.setItem(WELCOME_DISMISSED_KEY,"1");modal("welcomeModal",false)};
+$("#profileBtn").onclick=()=>{const menu=$("#profileMenu");menu.classList.toggle("show");$("#profileBtn").setAttribute("aria-expanded",menu.classList.contains("show")?"true":"false")};
+document.addEventListener("click",e=>{if(!e.target.closest("#profileBtn")&&!e.target.closest("#profileMenu")){$("#profileMenu").classList.remove("show");$("#profileBtn").setAttribute("aria-expanded","false")}});
+$("#menuProfileBtn").onclick=()=>{$("#profileMenu").classList.remove("show");openProfile()};
+$("#menuWebsiteSettingsBtn").onclick=()=>{$("#profileMenu").classList.remove("show");openProfile()};
+$("#menuAdminBtn").onclick=()=>{$("#profileMenu").classList.remove("show");if(!requireAdmin())return;showPage("settings");renderSettings()};
+$("#menuLoginBtn").onclick=()=>{$("#profileMenu").classList.remove("show");if(authUser?.is_anonymous)signInGoogle();else openWelcome()};
+async function signOut(){if(!db||!authUser)return;if(await askConfirm("Sign out?","คุณจะออกจากบัญชี Google และกลับไปดูข้อมูลแบบสาธารณะ","Sign out",false)){const {error}=await db.auth.signOut();if(error){showMessage("Sign out failed",error.message,"error");return}authUser=null;isAdmin=false;user=localStorage.getItem(GUEST_NAME_KEY)||"Guest";refreshAuthUI();modal("profileModal",false);showPage("overview");await loadSharedData()}}
+$("#menuLogoutBtn").onclick=signOut;$("#profileLogoutBtn").onclick=signOut;$("#profileLoginBtn").onclick=signInGoogle;
+$("#saveProfileName").onclick=async()=>{const value=$("#profileDisplayName").value.trim();if(!value){showMessage("Name required","กรุณาใส่ชื่อที่ต้องการแสดง","error");return}user=value;localStorage.setItem(GUEST_NAME_KEY,value);if(authUser?.is_anonymous){const {error}=await db.auth.updateUser({data:{display_name:value}});if(error){showMessage("Profile update failed",error.message,"error");return}}refreshAuthUI();modal("profileModal",false);showMessage("Profile saved","บันทึกชื่อที่แสดงแล้ว")};
+$("#languageSelect").onchange=e=>{currentLanguage=e.target.value;localStorage.setItem(LANG_KEY,currentLanguage);applyLanguage()};
+$("#appearanceSelect").onchange=e=>applyMode(e.target.value);
+$("#messageClose").onclick=()=>modal("messageModal",false);$("#confirmCancel").onclick=()=>closeConfirm(false);$("#confirmAccept").onclick=()=>closeConfirm(true);
+$$("[data-close]").forEach(b=>b.onclick=()=>modal(b.dataset.close,false));
+$$(".theme-swatch").forEach(b=>b.onclick=()=>applyTheme(b.dataset.color));applyTheme(localStorage.getItem(THEME_KEY)||"#b8f36b");applyMode(localStorage.getItem(MODE_KEY)||"dark");applyLanguage();
+$("#teamSearch").oninput=renderTeams;$("#overviewBtn").onclick=()=>showPage("overview");
+$("#reportSort").value=reportSort;$("#reportSort").onchange=e=>{reportSort=e.target.value;localStorage.setItem("ftc_report_sort",reportSort);renderReportList()};
+$("#reportDetailDelete").onclick=()=>{if(activeReportId)deleteReport(activeReportId)};
+$("#settingsBtn").onclick=()=>{if(!requireAdmin())return;showPage("settings");renderSettings()};
+$("#addTeamBtn").onclick=()=>{if(!requireAdmin())return;modal("teamModal")};
+$$(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$(".tab").forEach(x=>x.classList.toggle("active",x===b));renderTeam()});
+$("#saveReport").onclick=async()=>{
+ if(!db){showMessage("Cloud unavailable","ยังเชื่อมต่อฐานข้อมูลไม่ได้","error");return}
+ if(!authUser){preserveDraft();openWelcome();$("#loginStatus").textContent="เลือก Guest หรือ Google ก่อนส่งรายงาน ระบบจะบันทึกสิทธิ์ของรายงานให้คุณ";return}
+ const old=myReport();const now=new Date().toISOString();const next={id:old?.id||makeId(),team_number:selected,author:user||"Guest",owner_id:authUser.id,account_type:authUser.is_anonymous?"guest":"login",values:readValues(),created_at:old?.created_at||now,updated_at:now};
+ const result=old?await db.from("scouting_reports").update(next).eq("id",old.id):await db.from("scouting_reports").insert(next);
+ if(result.error){showMessage("Cloud save failed",result.error.message,"error");return}
+ if(old){const i=state.reports.findIndex(r=>r.id===old.id);if(i>=0)state.reports[i]=next}else state.reports.push(next);persist();showMessage(old?"Report updated":"Report submitted",old?"อัปเดตรายงานของคุณแล้ว":"ส่งรายงานเรียบร้อยแล้ว คุณสามารถกลับมาแก้ไขรายงานนี้ได้ในบัญชีเดิม");
+};
+$("#postComment").onclick=async()=>{
+ const body=$("#commentInput").value.trim();if(!body)return;if(!authUser||authUser.is_anonymous||!db){showMessage("Google Login required","การแสดงความคิดเห็นต้องเข้าสู่ระบบ Google ก่อน","error");return}
+ const c={id:makeId(),team_number:selected,author:user,owner_id:authUser.id,body,created_at:new Date().toISOString()};const {error}=await db.from("team_comments").insert(c);if(error){showMessage("Comment failed",error.message,"error");return}state.comments.push(c);$("#commentInput").value="";persist();
+};
+$("#saveTeam").onclick=async()=>{if(!requireAdmin())return;const n=$("#newTeamNumber").value.trim(),name=$("#newTeamName").value.trim();if(!n||!name)return;if(state.teams.some(t=>t.team_number===n)){showMessage("Duplicate team","มีหมายเลขทีมนี้อยู่แล้ว","error");return}const next={...state,teams:[...state.teams,{team_number:n,team_name:name}]};if(await saveShared(next)){modal("teamModal",false);$("#newTeamNumber").value=$("#newTeamName").value="";openTeam(n)}};
+$("#newFieldBtn").onclick=()=>{if(!requireAdmin())return;editingField=null;$("#fieldModalTitle").textContent="Add scouting field";$("#fieldLabel").value="";$("#fieldType").value="text";$("#fieldOptions").value="";$("#optionsWrap").classList.add("hidden");modal("fieldModal")};
+function editField(fid){if(!requireAdmin())return;const f=state.fields.find(x=>x.id===fid);if(!f)return;editingField=fid;$("#fieldModalTitle").textContent="Edit scouting field";$("#fieldLabel").value=f.label;$("#fieldType").value=f.type;$("#fieldOptions").value=(f.options||[]).join(", ");$("#optionsWrap").classList.toggle("hidden",f.type!=="select");modal("fieldModal")}
+$("#fieldType").onchange=()=>$("#optionsWrap").classList.toggle("hidden",$("#fieldType").value!=="select");
+$("#saveField").onclick=async()=>{if(!requireAdmin())return;const label=$("#fieldLabel").value.trim(),type=$("#fieldType").value;if(!label)return;const f={id:editingField||makeId(),label,type,options:type==="select"?$("#fieldOptions").value.split(",").map(x=>x.trim()).filter(Boolean):undefined};const next={...state,fields:editingField?state.fields.map(x=>x.id===editingField?f:x):[...state.fields,f]};if(await saveShared(next)){modal("fieldModal",false);renderTeam()}};
+$("#resetFieldsBtn").onclick=async()=>{if(!requireAdmin())return;if(await askConfirm("Reset scouting fields?","แทนที่หัวข้อทั้งหมดด้วยค่าเริ่มต้นหรือไม่? รายงานเก่าจะยังเก็บค่าเดิมไว้","Reset fields")){await saveShared({...state,fields:DEFAULT_FIELDS})}};
+$("#saveSeason").onclick=async()=>{if(!requireAdmin())return;const season=$("#seasonName").value.trim()||"FTC Season";if(await saveShared({...state,season}))showMessage("Season saved","บันทึกชื่อฤดูกาลแล้ว")};
+async function start(){
+ try{
+  // Render and expose all local UI first. Cloud setup must never block profile/theme controls.
+  render();
+  if(!authUser&&!sessionStorage.getItem(WELCOME_DISMISSED_KEY))openWelcome();
+  if(!DEFAULT_SUPABASE_KEY || DEFAULT_SUPABASE_KEY.includes("PASTE_SUPABASE")){
+    $("#liveLabel").textContent="NEEDS KEY";
+    $("#connectionLabel").textContent="Publishable Key is not configured";
+    $("#loginStatus").textContent="ยังไม่ได้ตั้งค่า Supabase Publishable Key จึงยังเข้าสู่ระบบหรือบันทึกข้อมูลออนไลน์ไม่ได้ กรุณาใส่ Key ในไฟล์ index.html แล้วอัปโหลดใหม่";
+    return;
+  }
+  await connect();
+ }catch(error){
+  console.error("FTC Scouting Hub startup failed",error);
+  $("#liveLabel").textContent="OFFLINE";
+  $("#connectionLabel").textContent="Local interface ready · "+(error?.message||String(error));
+  if(!sessionStorage.getItem(WELCOME_DISMISSED_KEY))openWelcome();
+ }
+}
+start();
+</script></body></html>
